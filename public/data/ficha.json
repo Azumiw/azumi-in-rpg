@@ -49,11 +49,6 @@
     {
       "item": "Acessório +9",
       "qtd": null,
-      "obs": ""
-    },
-    {
-      "item": "Acessório +9",
-      "qtd": null,
       "obs": "do Kurumiw"
     },
     {
@@ -79,7 +74,7 @@
     {
       "item": "Poção de vida",
       "qtd": null,
-      "obs": "não sei quão bom é, sifoda pedri"
+      "obs": ""
     }
   ],
   "recursos": {
@@ -98,7 +93,7 @@
     {
       "id": "ataque-normal",
       "nome": "Ataque normal",
-      "grau": "",
+      "grau": "0",
       "resumoCusto": "arma + emboimento de raio",
       "resumoEfeito": "",
       "ataque": "ataque-normal",
@@ -111,7 +106,7 @@
     {
       "id": "lightning-bolt",
       "nome": "Lightning Bolt",
-      "grau": "",
+      "grau": "1",
       "resumoCusto": "—",
       "resumoEfeito": "",
       "ataque": "lightning-bolt",
@@ -124,7 +119,7 @@
     {
       "id": "gran-rai",
       "nome": "Gran Rai",
-      "grau": "",
+      "grau": "4.5",
       "resumoCusto": "—",
       "resumoEfeito": "",
       "ataque": "gran-rai",
@@ -137,7 +132,7 @@
     {
       "id": "raishura",
       "nome": "Raishura",
-      "grau": "",
+      "grau": "4",
       "resumoCusto": "—",
       "resumoEfeito": "",
       "ataque": "raishura",
@@ -150,7 +145,7 @@
     {
       "id": "railgun",
       "nome": "Railgun",
-      "grau": "",
+      "grau": "2",
       "resumoCusto": "—",
       "resumoEfeito": "",
       "ataque": "railgun",
@@ -176,7 +171,7 @@
     {
       "id": "kaminari-no-aura",
       "nome": "Kaminari no aura",
-      "grau": "",
+      "grau": "3",
       "resumoCusto": "X",
       "resumoEfeito": "+33% Destreza · queima projéteis",
       "ataque": "",
@@ -189,7 +184,7 @@
     {
       "id": "geass",
       "nome": "Geass",
-      "grau": "",
+      "grau": "3",
       "resumoCusto": "toma o dobro de dano · dura 1 dia",
       "resumoEfeito": "Esquiva = 2x + 4",
       "ataque": "",
@@ -197,9 +192,7 @@
       "efeito": "Buff de esquiva: esquiva = 2x + 4.",
       "custo": "Toma o dobro de dano.",
       "limite": "Dura 1 dia.",
-      "notas": [
-        "Do print de dez/2021: o foco era no olho (overclock da visão e da cognição) e a esquiva subia 1d10 [d20+d10]. A ficha atual traz 2x+4, então usei essa. O custo (dobro de dano) e a duração (1 dia) só aparecem no print."
-      ]
+      "notas": []
     },
     {
       "id": "overload",
@@ -217,7 +210,7 @@
     {
       "id": "yami-no-jutsu",
       "nome": "Yami no jutsu",
-      "grau": "",
+      "grau": "3",
       "resumoCusto": "—",
       "resumoEfeito": "Revive se morrer",
       "ataque": "",
@@ -225,9 +218,7 @@
       "efeito": "",
       "custo": "",
       "limite": "",
-      "notas": [
-        "A ficha antiga tinha contas de Inteligência soltas que talvez sejam desta skill (Yami no jutsu, Explosão 1 e Explosão 2). Estão na aba Dano, no grupo 'Ficha antiga'."
-      ]
+      "notas": []
     }
   ],
   "rascunhos": [
