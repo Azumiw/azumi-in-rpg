@@ -1,0 +1,285 @@
+{
+  "version": 1,
+  "personagem": {
+    "nome": "Kaminari Azumi",
+    "titulo": "Ficha de personagem",
+    "avatar": "avatar.png",
+    "hp": { "atual": 35, "max": 35 },
+    "mana": 30,
+    "xp": 90,
+    "multDestreza": 1.45,
+    "notaMultDestreza": "Destreza final = Destreza × multiplicador. É essa Destreza (e não a base) que as contas de dano usam. O 1,45 veio da ficha antiga (=ROUND(Destreza*1,45)); a origem do bônus não estava anotada.",
+    "atributos": {
+      "forca": 11,
+      "fortitude": 23,
+      "inteligencia": 50,
+      "criacao": 6,
+      "destreza": 120,
+      "carisma": 7,
+      "sorte": 2,
+      "percepcao": 11,
+      "poder": 90,
+      "esquiva": 21
+    }
+  },
+  "inventario": [
+    { "item": "Poção inv", "qtd": null, "obs": "" },
+    { "item": "Kimono preto com amarelo", "qtd": null, "obs": "" },
+    { "item": "Botas Silvarianas Levinhas +5", "qtd": null, "obs": "" },
+    { "item": "Peitoral de Aço Silvariano", "qtd": null, "obs": "" },
+    { "item": "Acessório +9", "qtd": null, "obs": "" },
+    { "item": "Acessório +9", "qtd": null, "obs": "do Kurumiw" },
+    { "item": "Bandagens pretas", "qtd": 69, "obs": "" },
+    { "item": "Entrada pra Silvaria", "qtd": null, "obs": "" },
+    { "item": "Roupa Igreja da Luz", "qtd": null, "obs": "" },
+    { "item": "Pílula de defesa", "qtd": 19, "obs": "" },
+    { "item": "Poção de vida", "qtd": null, "obs": "não sei quão bom é, sifoda pedri" }
+  ],
+  "recursos": {
+    "dinheiro": 69270,
+    "artefato": "",
+    "manaPactos": "mana das sombras 😳",
+    "links": [
+      {
+        "nome": "Abyss Market",
+        "url": "https://docs.google.com/spreadsheets/d/162y6qA3HKLIVxXic9U7wcUrYyj1hZGLG4X7u6QRqDC8/edit?pli=1",
+        "obs": "Imagem de referência (anotada na ficha antiga): https://cdn.discordapp.com/attachments/511684994683502597/1112170647456587816/FsZA0BNXsAMSArc.jpg"
+      }
+    ]
+  },
+  "skills": [
+    {
+      "id": "ataque-normal",
+      "nome": "Ataque normal",
+      "grau": "",
+      "resumoCusto": "arma + emboimento de raio",
+      "resumoEfeito": "",
+      "ataque": "ataque-normal",
+      "descricao": "Arma grande + buff de raio.",
+      "efeito": "",
+      "custo": "",
+      "limite": "",
+      "notas": []
+    },
+    {
+      "id": "lightning-bolt",
+      "nome": "Lightning Bolt",
+      "grau": "",
+      "resumoCusto": "—",
+      "resumoEfeito": "",
+      "ataque": "lightning-bolt",
+      "descricao": "Faz uma explosão de velocidade e atinge o inimigo.",
+      "efeito": "Dano = hit normal + 33% do poder.",
+      "custo": "",
+      "limite": "",
+      "notas": []
+    },
+    {
+      "id": "gran-rai",
+      "nome": "Gran Rai",
+      "grau": "",
+      "resumoCusto": "—",
+      "resumoEfeito": "",
+      "ataque": "gran-rai",
+      "descricao": "Ataque com buff de raio (a ficha antiga só tinha as contas, sem texto).",
+      "efeito": "Dano = hit normal + Força + dado de Destreza final + Poder.",
+      "custo": "",
+      "limite": "",
+      "notas": []
+    },
+    {
+      "id": "raishura",
+      "nome": "Raishura",
+      "grau": "",
+      "resumoCusto": "—",
+      "resumoEfeito": "",
+      "ataque": "raishura",
+      "descricao": "Foca toda a força nas pernas e causa uma explosão de velocidade, passando a barreira do som.",
+      "efeito": "Dano = hit normal + 33% do poder + 66% do atk.",
+      "custo": "",
+      "limite": "",
+      "notas": []
+    },
+    {
+      "id": "railgun",
+      "nome": "Railgun",
+      "grau": "",
+      "resumoCusto": "—",
+      "resumoEfeito": "",
+      "ataque": "railgun",
+      "descricao": "Usa a eletricidade como arma e dispara um objeto em alta velocidade.",
+      "efeito": "Dano em 2 dados de Poder × 2.",
+      "custo": "",
+      "limite": "",
+      "notas": []
+    },
+    {
+      "id": "arashi-raiko",
+      "nome": "Arashi Raiko",
+      "grau": "4",
+      "resumoCusto": "1x/batalha · campo aberto · −15 HP",
+      "resumoEfeito": "",
+      "ataque": "arashi-raiko",
+      "descricao": "Junta uma tempestade de nuvens carregadas e solta um raio extremamente forte na mão, condensado num ataque rápido (na velocidade do Raishura, tipo o Chidori) ou solto no inimigo.",
+      "efeito": "Dano = 1000% do poder. O alvo fica 1 round sem se mexer, com os músculos sobrecarregados pela descarga.",
+      "custo": "Perde 15 de vida (o print permite até 20).",
+      "limite": "1 uso por batalha. Só pode ser usada em campo aberto.",
+      "notas": []
+    },
+    {
+      "id": "kaminari-no-aura",
+      "nome": "Kaminari no aura",
+      "grau": "",
+      "resumoCusto": "X",
+      "resumoEfeito": "+33% Destreza · queima projéteis",
+      "ataque": "",
+      "descricao": "Cria uma aura de raio ofensiva que queima todos os projéteis que entram nela.",
+      "efeito": "Buff de 33% de Destreza. Destrói projéteis que entram na aura.",
+      "custo": "X de HP por round (proposta: 10% do HP).",
+      "limite": "",
+      "notas": []
+    },
+    {
+      "id": "geass",
+      "nome": "Geass",
+      "grau": "",
+      "resumoCusto": "toma o dobro de dano · dura 1 dia",
+      "resumoEfeito": "Esquiva = 2x + 4",
+      "ataque": "",
+      "descricao": "Usa a eletricidade direcionada no sistema nervoso, aumentando o tempo de reação.",
+      "efeito": "Buff de esquiva: esquiva = 2x + 4.",
+      "custo": "Toma o dobro de dano.",
+      "limite": "Dura 1 dia.",
+      "notas": [
+        "Do print de dez/2021: o foco era no olho (overclock da visão e da cognição) e a esquiva subia 1d10 [d20+d10]. A ficha atual traz 2x+4, então usei essa. O custo (dobro de dano) e a duração (1 dia) só aparecem no print."
+      ]
+    },
+    {
+      "id": "overload",
+      "nome": "Overload",
+      "grau": "4",
+      "resumoCusto": "d20 por rotação pra manter ativa",
+      "resumoEfeito": "Força/Des/Esq/Poder ×1,5",
+      "ataque": "",
+      "descricao": "Entra em um estado de supercondução, liberando mana de raio continuamente e criando uma aura elétrica violenta e áspera ao redor do corpo. O overload frita temporariamente os limites do sistema nervoso e dos músculos.",
+      "efeito": "Força, Destreza, Esquiva e Poder ×1,5. Projéteis não entram na aura; o que entrar na área leva 2d100% do poder (é a Kaminari no aura buffada).",
+      "custo": "",
+      "limite": "Depois do 2º round, rola d20 a cada rotação: precisa tirar, respectivamente, 2, 4, 8, 12, 16 e 20 pra continuar ativa.",
+      "notas": []
+    },
+    {
+      "id": "yami-no-jutsu",
+      "nome": "Yami no jutsu",
+      "grau": "",
+      "resumoCusto": "—",
+      "resumoEfeito": "Revive se morrer",
+      "ataque": "",
+      "descricao": "Me revive caso morra.",
+      "efeito": "",
+      "custo": "",
+      "limite": "",
+      "notas": [
+        "A ficha antiga tinha contas de Inteligência soltas que talvez sejam desta skill (Yami no jutsu, Explosão 1 e Explosão 2). Estão na aba Dano, no grupo 'Ficha antiga'."
+      ]
+    }
+  ],
+  "rascunhos": [
+    { "nome": "Berserker", "texto": "lmao" },
+    { "nome": "Getsuga Tenshou", "texto": "faz o getsuga tenshou xd" },
+    { "nome": "Arco mana gay", "texto": "(sem texto na ficha antiga)" },
+    { "nome": "Agra bixo", "texto": "(sem texto na ficha antiga)" }
+  ],
+  "ataques": [
+    { "id": "ataque-normal", "nome": "Ataque normal (arma grande + raio)", "grupos": ["Ataque normal"], "comoMonta": "Arma grande + buff de raio (4 partes)" },
+    { "id": "lightning-bolt", "nome": "Lightning Bolt", "grupos": ["Ataque normal", "Lightning Bolt"], "comoMonta": "Ataque normal + parte de Poder" },
+    { "id": "gran-rai", "nome": "Gran Rai", "grupos": ["Ataque normal", "Gran Rai"], "comoMonta": "Ataque normal + Força + dado de Destreza + Poder" },
+    { "id": "raishura", "nome": "Raishura", "grupos": ["Ataque normal", "Raishura"], "comoMonta": "Ataque normal + Poder + dado de Destreza" },
+    { "id": "railgun", "nome": "Railgun", "grupos": ["Railgun"], "comoMonta": "Só dados de Poder" },
+    { "id": "arashi-raiko", "nome": "Arashi Raiko", "grupos": ["Arashi Raiko"], "comoMonta": "Só a parte fixa de Poder (1000%)" }
+  ],
+  "componentes": [
+    { "grupo": "Ataque normal", "nome": "Arma grande · Destreza", "base": "destrezaFinal", "mult": 0.65, "tipo": "fixo", "qtd": 1 },
+    { "grupo": "Ataque normal", "nome": "Arma grande · Força", "base": "forca", "mult": 0.6, "tipo": "fixo", "qtd": 1 },
+    { "grupo": "Ataque normal", "nome": "Buff de raio na arma · Poder (1)", "base": "poder", "mult": 0.4, "tipo": "fixo", "qtd": 1 },
+    { "grupo": "Ataque normal", "nome": "Buff de raio na arma · Poder (2)", "base": "poder", "mult": 0.3, "tipo": "fixo", "qtd": 1 },
+    { "grupo": "Lightning Bolt", "nome": "+33% do poder", "base": "poder", "mult": 0.33, "tipo": "fixo", "qtd": 1 },
+    { "grupo": "Gran Rai", "nome": "Força", "base": "forca", "mult": 2, "tipo": "fixo", "qtd": 1 },
+    { "grupo": "Gran Rai", "nome": "Destreza (dado)", "base": "destrezaFinal", "mult": 0.5, "tipo": "dado", "qtd": 1 },
+    { "grupo": "Gran Rai", "nome": "Poder", "base": "poder", "mult": 3, "tipo": "fixo", "qtd": 1 },
+    { "grupo": "Raishura", "nome": "Poder", "base": "poder", "mult": 0.7, "tipo": "fixo", "qtd": 1 },
+    { "grupo": "Raishura", "nome": "Destreza (dado)", "base": "destrezaFinal", "mult": 0.33, "tipo": "dado", "qtd": 1 },
+    { "grupo": "Railgun", "nome": "Poder (2 dados)", "base": "poder", "mult": 2, "tipo": "dado", "qtd": 2 },
+    { "grupo": "Arashi Raiko", "nome": "1000% do poder", "base": "poder", "mult": 10, "tipo": "fixo", "qtd": 1 },
+    { "grupo": "Ficha antiga · Yami/Explosão", "nome": "Yami no jutsu", "base": "inteligencia", "mult": 0.65, "tipo": "dado", "qtd": 1 },
+    { "grupo": "Ficha antiga · Yami/Explosão", "nome": "Explosão 1", "base": "inteligencia", "mult": 0.65, "tipo": "fixo", "qtd": 1 },
+    { "grupo": "Ficha antiga · Yami/Explosão", "nome": "Explosão 2", "base": "inteligencia", "mult": 1.2, "tipo": "dado", "qtd": 1 },
+    { "grupo": "Ficha antiga · Arma M", "nome": "Ataque arma M (2)", "base": "fixo", "mult": 30, "tipo": "fixo", "qtd": 1 },
+    { "grupo": "Ficha antiga · Arma M", "nome": "Ataque arma M (3)", "base": "forca", "mult": 0.7, "tipo": "dado", "qtd": 1 },
+    { "grupo": "Ficha antiga · Arma M", "nome": "Ataque arma M (4)", "base": "inteligencia", "mult": 0.4, "tipo": "fixo", "qtd": 1 },
+    { "grupo": "Ficha antiga · Arma M", "nome": "Ataque raiado (4)", "base": "poder", "mult": 0.4, "tipo": "fixo", "qtd": 1 }
+  ],
+  "notaDano": "Os valores são arredondados (a ficha antiga tinha casas decimais em algumas contas, como 7,7 e 32,5). A linha 'Ataque arma M (1)' da ficha antiga estava em branco, por isso não foi trazida. Os grupos 'Ficha antiga' são contas que não estavam ligadas a nenhuma skill.",
+  "pericias": [
+    { "atributo": "forca", "itens": [
+      { "nome": "Explosiva", "pontos": 2, "dica": "a força que você consegue exercer em um único instante\nex: dar um coco/empurrar" },
+      { "nome": "Constante", "pontos": 2, "dica": "a força que você consegue exercer por um longo período de tempo\nex: levantar algo, puxar algo por um longo tempo" },
+      { "nome": "Atletismo", "pontos": 2, "dica": "força que consegue exercer em atividades complexas\nex: realizar uma sequência de ações que requerem uma mudança constante entre força explosiva e constante" },
+      { "nome": "Esmagadora", "pontos": 2, "dica": "esmagar coisas" },
+      { "nome": "Arremesso", "pontos": 2, "dica": "" }
+    ]},
+    { "atributo": "inteligencia", "itens": [
+      { "nome": "Raciocínio", "pontos": 15, "dica": "" },
+      { "nome": "Combate", "pontos": 15, "dica": "entender rapidamente situações em meio ao combate" },
+      { "nome": "Estratégia", "pontos": 5, "dica": "bolar, transmitir e executar uma estratégia" },
+      { "nome": "Conhecimento", "pontos": 10, "dica": "inteligência relacionada a aprender coisas novas\nex: ler" },
+      { "nome": "Investigação", "pontos": 5, "dica": "" }
+    ]},
+    { "atributo": "destreza", "itens": [
+      { "nome": "Stealth", "pontos": 8, "dica": "" },
+      { "nome": "Pontaria", "pontos": 2, "dica": "" },
+      { "nome": "Montaria", "pontos": 0, "dica": "" },
+      { "nome": "Flexibilidade", "pontos": 10, "dica": "sua capacidade de flexibilidade em seu corpo\nex: entrar em lugares apertados / executar movimentos difíceis com seu corpo" },
+      { "nome": "Agilidade", "pontos": 100, "dica": "" }
+    ]},
+    { "atributo": "poder", "itens": [
+      { "nome": "Refino", "pontos": 3, "dica": "capacidade de utilizar seu fluxo de forma ótima, gastando menos para gerar o mesmo resultado" },
+      { "nome": "Controle", "pontos": 8, "dica": "sua capacidade de gerar e usar fluxo" },
+      { "nome": "Quantidade", "pontos": 5, "dica": "quantidade de fluxo que uma pessoa consegue ter" },
+      { "nome": "Força", "pontos": 17, "dica": "potência do seu fluxo" },
+      { "nome": "Inteligência", "pontos": 7, "dica": "complexidade das técnicas que você usa com seu fluxo" },
+      { "nome": "Destreza", "pontos": 50, "dica": "capacidade de controlar você mesmo usando seu fluxo" }
+    ]},
+    { "atributo": "fortitude", "itens": [
+      { "nome": "Física", "pontos": 5, "dica": "resistência relacionada ao seu corpo" },
+      { "nome": "Mental", "pontos": 3, "dica": "resistência relacionada à sua mente" },
+      { "nome": "Resiliência", "pontos": 3, "dica": "eficiência com a qual seu corpo se recupera de danos" },
+      { "nome": "Resistência", "pontos": 5, "dica": "" },
+      { "nome": "Fôlego", "pontos": 7, "dica": "" }
+    ]},
+    { "atributo": "criacao", "itens": [
+      { "nome": "Poder", "pontos": 3, "dica": "" },
+      { "nome": "Metal", "pontos": 0, "dica": "" },
+      { "nome": "Planta", "pontos": 0, "dica": "" },
+      { "nome": "Tecido", "pontos": 0, "dica": "" },
+      { "nome": "Magia", "pontos": 3, "dica": "" },
+      { "nome": "Caça", "pontos": 0, "dica": "" },
+      { "nome": "Explosivos", "pontos": 0, "dica": "" },
+      { "nome": "Orgânico", "pontos": 0, "dica": "" },
+      { "nome": "Medicina", "pontos": 0, "dica": "" }
+    ]},
+    { "atributo": "carisma", "itens": [
+      { "nome": "Persuasão", "pontos": 1, "dica": "" },
+      { "nome": "Intimidação", "pontos": 1, "dica": "" },
+      { "nome": "Não humano", "pontos": 4, "dica": "seu carisma com coisas que não se comunicam como humanos\nex: animais, plantas, monstros" },
+      { "nome": "Flertar", "pontos": 0, "dica": "" },
+      { "nome": "Argumentação", "pontos": 1, "dica": "" }
+    ]},
+    { "atributo": "percepcao", "itens": [
+      { "nome": "Visual", "pontos": 5, "dica": "" },
+      { "nome": "Auditiva", "pontos": 4, "dica": "" },
+      { "nome": "Ling corp.", "pontos": 1, "dica": "" },
+      { "nome": "Iniciação", "pontos": 1, "dica": "sua capacidade de observar intenções" }
+    ]}
+  ],
+  "velocidade": { "valor": 235, "nota": "Não tem sub-perícias. Na ficha antiga era um número solto (235), sem conta por trás." }
+}
