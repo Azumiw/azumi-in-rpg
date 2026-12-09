@@ -1,31 +1,32 @@
 import { useFicha } from '../ctx'
 import { ATRIBUTOS, fmtNum, statusDistribuicao } from '../calc'
-import { motion } from 'motion/react'
 import { BotaoAdicionar, BotaoRemover, Num, Texto } from './Campo'
-import { entrar, NumeroAnimado } from './fx/Efeitos'
-import { IconeAtributo } from './icones'
+import { NumeroAnimado } from './fx/Efeitos'
 
 export function Pericias() {
   const { ficha, editando, update } = useFicha()
 
   return (
-    <>
-      <p className="legenda legenda-topo">
-        Os totais vêm dos atributos · distribua os pontos · passe o mouse (ou toque) nas perícias com{' '}
-        <span className="dica-icone">?</span> pra ver o que cada uma significa
-      </p>
-      <motion.div className="grade-pericias" variants={entrar.pai} initial="hidden" animate="show">
+    <section className="bloco" aria-labelledby="t-pericias">
+      <header className="bloco-topo">
+        <h2 id="t-pericias" className="bloco-titulo">
+          Perícias
+        </h2>
+        <p className="bloco-nota">
+          O total de cada grupo vem do atributo. Passe o mouse (ou toque) no <span className="dica-icone">?</span> pra
+          ver o que cada perícia significa.
+        </p>
+      </header>
+      <div className="grade-pericias">
         {ficha.pericias.map((g, gi) => {
           const total = ficha.personagem.atributos[g.atributo]
           const dist = g.itens.reduce((s, p) => s + (p.pontos || 0), 0)
           const st = statusDistribuicao(total, dist)
           const meta = ATRIBUTOS.find((a) => a.key === g.atributo)
           return (
-            <motion.section key={g.atributo} variants={entrar.filho} className={`painel pericia-grupo spot attr-${g.atributo}`}>
+            <section key={g.atributo} className={`pericia-grupo ${st.tipo}`} aria-label={meta?.nome}>
               <header className="pericia-topo">
-                <h2 className="painel-titulo">
-                  <IconeAtributo k={g.atributo} size={18} className="icone-attr" /> {meta?.nome}
-                </h2>
+                <h3 className="pericia-titulo">{meta?.nome}</h3>
                 <span className="pericia-total calc"><NumeroAnimado valor={total} /></span>
               </header>
               <div className={`status ${st.tipo}`}>
@@ -34,13 +35,8 @@ export function Pericias() {
                 </span>
                 <span>{st.texto}</span>
               </div>
-              <div className="progresso">
-                <motion.div
-                  className={st.tipo}
-                  initial={{ width: 0 }}
-                  animate={{ width: `${total > 0 ? Math.min(100, (dist / total) * 100) : 0}%` }}
-                  transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
-                />
+              <div className="progresso" aria-hidden>
+                <div style={{ transform: `scaleX(${total > 0 ? Math.min(1, dist / total) : 0})` }} />
               </div>
               <ul className="pericia-lista">
                 {g.itens.map((p, i) => (
@@ -84,10 +80,10 @@ export function Pericias() {
               >
                 perícia
               </BotaoAdicionar>
-            </motion.section>
+            </section>
           )
         })}
-      </motion.div>
-    </>
+      </div>
+    </section>
   )
 }

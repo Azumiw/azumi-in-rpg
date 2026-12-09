@@ -1,9 +1,7 @@
 import { useFicha } from '../ctx'
 import type { Skill } from '../types'
-import { motion } from 'motion/react'
-import { NotebookPen, TriangleAlert } from 'lucide-react'
+import { TriangleAlert } from 'lucide-react'
 import { BotaoAdicionar, BotaoRemover, Texto } from './Campo'
-import { entrar, Inclinar } from './fx/Efeitos'
 import { RollChip } from './RollChip'
 
 const novaSkill = (): Skill => ({
@@ -25,22 +23,36 @@ export function Skills() {
 
   return (
     <>
-      <motion.div className="grade-skills" variants={entrar.pai} initial="hidden" animate="show">
+      <section className="bloco" aria-labelledby="t-skills">
+      <header className="bloco-topo">
+        <h2 id="t-skills" className="bloco-titulo">
+          Skills
+        </h2>
+        <p className="bloco-nota">
+          {ficha.skills.length} técnicas · o número grande é o tier · toque no dado pra rolar o dano
+        </p>
+      </header>
+      <div className="grade-skills">
         {ficha.skills.map((s, i) => {
           const at = ficha.ataques.find((a) => a.id === s.ataque)
           const set = (mut: (sk: Skill) => void) => update((d) => mut(d.skills[i]))
           return (
-            <Inclinar key={s.id} className="skill-wrap" forca={5} desligado={editando}>
-            <motion.article variants={entrar.filho} className={`skill spot ${s.grau ? 'grau-' + s.grau : ''}`}>
+            <article key={s.id} className="skill">
+              <div className="skill-lado" aria-hidden={!editando}>
+                <span className="skill-idx">Nº {String(i + 1).padStart(2, '0')}</span>
+                {(s.grau || editando) && (
+                  <span className="skill-tier">
+                    <span className="skill-tier-t">T</span>
+                    {editando ? <Texto valor={s.grau} placeholder="—" onChange={(v) => set((k) => void (k.grau = v))} /> : s.grau}
+                  </span>
+                )}
+              </div>
+              <div className="skill-corpo">
               <header className="skill-topo">
                 <h3 className="skill-nome">
                   {editando ? <Texto valor={s.nome} onChange={(v) => set((k) => void (k.nome = v))} /> : s.nome}
+                  {!editando && s.grau && <span className="sr-only"> (tier {s.grau})</span>}
                 </h3>
-                {(s.grau || editando) && (
-                  <span className="badge-grau">
-                    T{editando ? <Texto valor={s.grau} placeholder="—" onChange={(v) => set((k) => void (k.grau = v))} /> : s.grau}
-                  </span>
-                )}
                 <BotaoRemover titulo="Remover skill" onClick={() => update((d) => void d.skills.splice(i, 1))} />
               </header>
 
@@ -106,15 +118,21 @@ export function Skills() {
                   <BotaoAdicionar onClick={() => set((k) => void k.notas.push(''))}>nota</BotaoAdicionar>
                 </div>
               )}
-            </motion.article>
-            </Inclinar>
+              </div>
+            </article>
           )
         })}
-      </motion.div>
+      </div>
       <BotaoAdicionar onClick={() => update((d) => void d.skills.push(novaSkill()))}>skill</BotaoAdicionar>
+      </section>
 
-      <section className="painel rascunhos spot">
-        <h2 className="painel-titulo"><NotebookPen size={17} /> Rascunhos (ainda sem descrição)</h2>
+      <section className="bloco rascunhos" aria-labelledby="t-rascunhos">
+        <header className="bloco-topo">
+          <h2 id="t-rascunhos" className="bloco-titulo bloco-titulo-menor">
+            Rascunhos
+          </h2>
+          <p className="bloco-nota">Ideias de skill que ainda não têm descrição.</p>
+        </header>
         <ul>
           {ficha.rascunhos.map((r, i) => (
             <li key={i}>

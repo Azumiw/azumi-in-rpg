@@ -4,7 +4,6 @@ import type { BaseKey } from '../types'
 import { BotaoAdicionar, BotaoRemover, Num, Texto } from './Campo'
 import { RollChip } from './RollChip'
 import { NumeroAnimado } from './fx/Efeitos'
-import { Layers, ListOrdered, Swords } from 'lucide-react'
 
 export function Dano() {
   const { ficha, editando, update } = useFicha()
@@ -12,8 +11,13 @@ export function Dano() {
 
   return (
     <>
-      <section className="painel spot">
-        <h2 className="painel-titulo"><Swords size={17} /> Rolagens prontas</h2>
+      <section className="bloco" aria-labelledby="t-rolagens">
+        <header className="bloco-topo">
+          <h2 id="t-rolagens" className="bloco-titulo">
+            Dano
+          </h2>
+          <p className="bloco-nota">Rolagens prontas, montadas a partir dos componentes. Clique no texto pra copiar.</p>
+        </header>
         <div className="tabela-wrap">
           <table className="tabela">
             <thead>
@@ -82,9 +86,13 @@ export function Dano() {
       </section>
 
       <div className="duas-colunas larga-estreita">
-        <section className="painel spot">
-          <h2 className="painel-titulo"><Layers size={17} /> Componentes</h2>
-          <p className="legenda">Cada linha é uma parte da rolagem. Valor = base × multiplicador (arredondado).</p>
+        <section className="bloco" aria-labelledby="t-componentes">
+          <header className="bloco-topo">
+            <h2 id="t-componentes" className="bloco-titulo bloco-titulo-menor">
+              Componentes
+            </h2>
+            <p className="bloco-nota">Cada linha é uma parte da rolagem. Valor = base × multiplicador (arredondado).</p>
+          </header>
           <div className="tabela-wrap">
             <table className="tabela compacta">
               <thead>
@@ -200,8 +208,12 @@ export function Dano() {
           {ficha.notaDano && <p className="legenda nota-rodape">{ficha.notaDano}</p>}
         </section>
 
-        <section className="painel spot">
-          <h2 className="painel-titulo"><ListOrdered size={17} /> Atributos (referência)</h2>
+        <section className="bloco" aria-labelledby="t-ref">
+          <header className="bloco-topo">
+            <h2 id="t-ref" className="bloco-titulo bloco-titulo-menor">
+              Referência
+            </h2>
+          </header>
           <ul className="ref-lista">
             {BASES.map((b) => (
               <li key={b.key}>

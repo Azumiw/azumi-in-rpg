@@ -1,49 +1,53 @@
-import { motion } from 'motion/react'
 import { useFicha } from '../ctx'
 import { ATRIBUTOS, destrezaFinal } from '../calc'
 import { Num } from './Campo'
-import { Anel, entrar, NumeroAnimado } from './fx/Efeitos'
-import { IconeAtributo } from './icones'
-import { Activity, CloudLightning } from 'lucide-react'
+import { NumeroAnimado, Radar } from './fx/Efeitos'
 
 export function Atributos() {
   const { ficha, update } = useFicha()
   const p = ficha.personagem
+  const df = destrezaFinal(ficha)
   const maior = Math.max(...ATRIBUTOS.map((a) => p.atributos[a.key]), 1)
 
   return (
-    <section className="painel spot">
-      <h2 className="painel-titulo">
-        <Activity size={17} /> Atributos
-      </h2>
-      <motion.div className="grade-atributos" variants={entrar.pai} initial="hidden" animate="show">
-        {ATRIBUTOS.map((a) => {
-          const v = p.atributos[a.key]
-          return (
-            <motion.div key={a.key} variants={entrar.filho} className={`atributo spot attr-${a.key}`}>
-              <Anel fracao={v / maior} tamanho={54} espessura={4} cor={`var(--cor-${a.key})`}>
-                <IconeAtributo k={a.key} size={20} />
-              </Anel>
-              <div className="atributo-corpo">
+    <section className="bloco atributos" aria-labelledby="t-atributos">
+      <header className="bloco-topo">
+        <h2 id="t-atributos" className="bloco-titulo">
+          Atributos
+        </h2>
+        <p className="bloco-nota">
+          Números em <span className="tag-calc">ouro</span> são calculados sozinhos.
+        </p>
+      </header>
+
+      <div className="atributos-corpo">
+        <ol className="lista-atributos">
+          {ATRIBUTOS.map((a, i) => {
+            const v = p.atributos[a.key]
+            return (
+              <li key={a.key} className="atributo">
+                <span className="atributo-idx">{String(i + 1).padStart(2, '0')}</span>
                 <span className="atributo-nome">{a.nome}</span>
+                <span className="atributo-barra" aria-hidden>
+                  <span style={{ transform: `scaleX(${Math.max(0, Math.min(1, v / maior))})` }} />
+                </span>
                 <span className="atributo-valor">
                   <Num valor={v} onChange={(n) => update((d) => void (d.personagem.atributos[a.key] = n ?? 0))} />
                 </span>
-              </div>
-            </motion.div>
-          )
-        })}
-        <motion.div variants={entrar.filho} className="atributo calculado spot" title={p.notaMultDestreza}>
-          <div className="atributo-icone-calc">
-            <CloudLightning size={26} />
-          </div>
-          <div className="atributo-corpo">
-            <span className="atributo-nome">Destreza final</span>
-            <span className="atributo-valor">
-              <NumeroAnimado valor={destrezaFinal(ficha)} />
+              </li>
+            )
+          })}
+        </ol>
+
+        <div className="atributos-lado">
+          <Radar itens={ATRIBUTOS.map((a) => ({ nome: a.nome, valor: p.atributos[a.key] }))} max={maior} />
+          <div className="destreza-final" title={p.notaMultDestreza}>
+            <span className="rotulo">Destreza final</span>
+            <span className="destreza-final-valor calc">
+              <NumeroAnimado valor={df} />
             </span>
-            <span className="atributo-sub">
-              Destreza ×{' '}
+            <span className="destreza-final-conta">
+              Destreza {p.atributos.destreza} ×{' '}
               <Num
                 valor={p.multDestreza}
                 passo={0.01}
@@ -51,13 +55,10 @@ export function Atributos() {
                 onChange={(n) => update((d) => void (d.personagem.multDestreza = n ?? 1))}
               />
             </span>
+            <p className="destreza-final-nota">É essa Destreza que as contas de dano usam.</p>
           </div>
-        </motion.div>
-      </motion.div>
-      <p className="legenda">
-        <span className="tag editavel">ciano</span> você edita · <span className="tag calc">amarelo</span> é calculado
-        sozinho
-      </p>
+        </div>
+      </div>
     </section>
   )
 }

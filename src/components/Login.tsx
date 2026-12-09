@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { motion } from 'motion/react'
 import { KeyRound, LoaderCircle } from 'lucide-react'
 import { detectarRepo, type RepoInfo } from '../github'
@@ -15,6 +15,12 @@ export function Login({ onEntrar, onFechar }: Props) {
   const [branch, setBranch] = useState(detectado?.branch ?? 'main')
   const [erro, setErro] = useState('')
   const [carregando, setCarregando] = useState(false)
+
+  useEffect(() => {
+    const f = (e: KeyboardEvent) => e.key === 'Escape' && onFechar()
+    window.addEventListener('keydown', f)
+    return () => window.removeEventListener('keydown', f)
+  }, [onFechar])
 
   const enviar = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -46,15 +52,18 @@ export function Login({ onEntrar, onFechar }: Props) {
         className="modal"
         onClick={(e) => e.stopPropagation()}
         onSubmit={enviar}
-        initial={{ opacity: 0, y: 30, scale: 0.94 }}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="t-login"
+        initial={{ opacity: 0, y: 10, scale: 0.96 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
-        exit={{ opacity: 0, y: 20, scale: 0.96 }}
-        transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+        exit={{ opacity: 0, scale: 0.97, transition: { duration: 0.16 } }}
+        transition={{ duration: 0.26, ease: [0.19, 1, 0.22, 1] }}
       >
         <div className="modal-icone">
           <KeyRound size={22} />
         </div>
-        <h2>Entrar pra editar</h2>
+        <h2 id="t-login">Entrar pra editar</h2>
         <p className="legenda">
           O site guarda a ficha no seu repositório do GitHub. Pra editar, cole um <strong>token</strong> com permissão
           de escrita nesse repositório. Ele fica salvo só neste navegador.
@@ -66,6 +75,7 @@ export function Login({ onEntrar, onFechar }: Props) {
             type="password"
             autoComplete="current-password"
             placeholder="github_pat_…"
+            autoFocus
             value={token}
             onChange={(e) => setToken(e.target.value)}
             required

@@ -1,156 +1,166 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { animate, motion, useMotionValue, useReducedMotion, useSpring, useTransform } from 'motion/react'
+import { useEffect, useMemo, useRef } from 'react'
+import { animate, useReducedMotion } from 'motion/react'
 
-/** Número que "rola" até o valor novo quando muda. */
+/** Curvas do site (os mesmos valores do index.css). */
+export const EASE_OUT = [0.19, 1, 0.22, 1] as const
+export const EASE_MICRO = [0.23, 1, 0.32, 1] as const
+
+/** Número que "rola" até o valor novo quando muda. A primeira pintura já mostra o valor final. */
 export function NumeroAnimado({ valor, className }: { valor: number; className?: string }) {
   const ref = useRef<HTMLSpanElement>(null)
-  const anterior = useRef(0)
+  const anterior = useRef<number | null>(null)
   const reduzir = useReducedMotion()
   useEffect(() => {
     const el = ref.current
     if (!el) return
     const fmt = (n: number) => Math.round(n).toLocaleString('pt-BR')
-    if (reduzir) {
+    const de = anterior.current
+    anterior.current = valor
+    if (reduzir || de === null || de === valor) {
       el.textContent = fmt(valor)
-      anterior.current = valor
       return
     }
-    const ctrl = animate(anterior.current, valor, {
-      duration: 0.9,
-      ease: [0.16, 1, 0.3, 1],
+    const ctrl = animate(de, valor, {
+      duration: 0.6,
+      ease: EASE_OUT,
       onUpdate: (v) => (el.textContent = fmt(v)),
     })
-    anterior.current = valor
     return () => ctrl.stop()
   }, [valor, reduzir])
-  return <span ref={ref} className={`num ${className ?? ''}`} />
-}
-
-/** Cartão que inclina em 3D seguindo o mouse. */
-export function Inclinar({
-  children,
-  className,
-  forca = 8,
-  desligado,
-}: {
-  children: ReactNode
-  className?: string
-  forca?: number
-  desligado?: boolean
-}) {
-  const x = useMotionValue(0.5)
-  const y = useMotionValue(0.5)
-  const sx = useSpring(x, { stiffness: 200, damping: 20 })
-  const sy = useSpring(y, { stiffness: 200, damping: 20 })
-  const rotY = useTransform(sx, [0, 1], [-forca, forca])
-  const rotX = useTransform(sy, [0, 1], [forca, -forca])
-  const reduzir = useReducedMotion()
-  const ativo = !reduzir && !desligado
   return (
-    <motion.div
-      className={className}
-      style={ativo ? { rotateX: rotX, rotateY: rotY, transformPerspective: 900 } : undefined}
-      onPointerMove={(e) => {
-        if (!ativo || e.pointerType !== 'mouse') return
-        const r = e.currentTarget.getBoundingClientRect()
-        x.set((e.clientX - r.left) / r.width)
-        y.set((e.clientY - r.top) / r.height)
-      }}
-      onPointerLeave={() => {
-        x.set(0.5)
-        y.set(0.5)
-      }}
-    >
-      {children}
-    </motion.div>
+    <span ref={ref} className={`num ${className ?? ''}`}>
+      {Math.round(valor).toLocaleString('pt-BR')}
+    </span>
   )
 }
 
-/** Medidor circular animado. */
-export function Anel({ fracao, tamanho = 64, espessura = 6, cor = 'var(--ciano)', children }: {
-  fracao: number
-  tamanho?: number
-  espessura?: number
-  cor?: string
-  children?: ReactNode
-}) {
-  const r = (tamanho - espessura) / 2
-  const c = 2 * Math.PI * r
-  const f = Math.max(0, Math.min(1, fracao))
+/** Gera um raio irregular de cima a baixo, em pixels da tela (w × h). */
+function caminhoRaio(semente: number, w: number, h: number) {
+  let s = semente % 233280
+  const rnd = () => {
+    s = (s * 9301 + 49297) % 233280
+    return s / 233280
+  }
+  let x = 30 + rnd() * 40
+  let y = -2
+  const pts: [number, number][] = [[x, y]]
+  while (y < 102) {
+    y += 5 + rnd() * 9
+    x += (rnd() - 0.5) * 14
+    pts.push([x, y])
+  }
+  const P = (px: number, py: number) => `${((px / 100) * w).toFixed(1)} ${((py / 100) * h).toFixed(1)}`
+  const tronco = pts.map(([px, py], i) => `${i ? 'L' : 'M'}${P(px, py)}`).join(' ')
+  const meio = pts[Math.floor(pts.length / 2.4)]
+  let gx = meio[0]
+  let gy = meio[1]
+  const dir = rnd() > 0.5 ? 1 : -1
+  let galho = `M${P(gx, gy)}`
+  for (let i = 0; i < 4; i++) {
+    gx += dir * (3 + rnd() * 6)
+    gy += 4 + rnd() * 6
+    galho += ` L${P(gx, gy)}`
+  }
+  return { tronco, galho }
+}
+
+/**
+ * A assinatura do site: um raio corta a tela quando alguém rola os dados.
+ * Um único clarão por rolagem e nada disso com movimento reduzido.
+ */
+export function Raio({ disparo }: { disparo: number }) {
+  const reduzir = useReducedMotion()
+  const svg = useRef<SVGSVGElement>(null)
+  const flash = useRef<HTMLDivElement>(null)
+  const tam = useMemo(
+    () => (typeof window === 'undefined' ? { w: 1000, h: 800 } : { w: window.innerWidth, h: window.innerHeight }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [disparo],
+  )
+  const { tronco, galho } = useMemo(() => caminhoRaio(disparo || 1, tam.w, tam.h), [disparo, tam])
+
+  useEffect(() => {
+    if (!disparo || reduzir) return
+    const el = svg.current
+    const fl = flash.current
+    if (!el || !fl) return
+    const anims: Animation[] = []
+    el.querySelectorAll('path').forEach((p, i) => {
+      anims.push(
+        p.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], {
+          duration: i < 2 ? 110 : 90,
+          delay: i < 2 ? 0 : 60,
+          easing: 'cubic-bezier(0.19, 1, 0.22, 1)',
+          fill: 'both',
+        }),
+      )
+    })
+    anims.push(
+      el.animate([{ opacity: 1 }, { opacity: 1, offset: 0.3 }, { opacity: 0 }], {
+        duration: 560,
+        easing: 'ease-out',
+        fill: 'both',
+      }),
+    )
+    anims.push(
+      fl.animate([{ opacity: 0 }, { opacity: 1, offset: 0.12 }, { opacity: 0 }], {
+        duration: 420,
+        easing: 'ease-out',
+        fill: 'both',
+      }),
+    )
+    return () => anims.forEach((a) => a.cancel())
+  }, [disparo, reduzir])
+
+  if (!disparo || reduzir) return null
   return (
-    <div className="anel" style={{ width: tamanho, height: tamanho }}>
-      <svg width={tamanho} height={tamanho} viewBox={`0 0 ${tamanho} ${tamanho}`}>
-        <circle cx={tamanho / 2} cy={tamanho / 2} r={r} className="anel-trilho" strokeWidth={espessura} />
-        <motion.circle
-          cx={tamanho / 2}
-          cy={tamanho / 2}
-          r={r}
-          fill="none"
-          stroke={cor}
-          strokeWidth={espessura}
-          strokeLinecap="round"
-          strokeDasharray={c}
-          initial={{ strokeDashoffset: c }}
-          animate={{ strokeDashoffset: c * (1 - f) }}
-          transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1] }}
-          style={{ filter: `drop-shadow(0 0 4px ${cor})`, rotate: -90, transformOrigin: '50% 50%' }}
-        />
+    <div className="raio" aria-hidden>
+      <div ref={flash} className="raio-flash" />
+      <svg ref={svg} viewBox={`0 0 ${tam.w} ${tam.h}`}>
+        <path d={tronco} pathLength={1} className="raio-brilho" />
+        <path d={tronco} pathLength={1} className="raio-nucleo" />
+        <path d={galho} pathLength={1} className="raio-galho" />
       </svg>
-      <div className="anel-centro">{children}</div>
     </div>
   )
 }
 
-/** Texto que aparece letra por letra com um "glitch" elétrico. */
-export function TextoEletrico({ texto }: { texto: string }) {
-  const [mostrado, setMostrado] = useState(texto)
-  const reduzir = useReducedMotion()
-  useEffect(() => {
-    if (reduzir) {
-      setMostrado(texto)
-      return
-    }
-    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ⚡#%&'
-    let quadro = 0
-    const total = 22
-    const id = setInterval(() => {
-      quadro++
-      const revelado = Math.floor((quadro / total) * texto.length)
-      setMostrado(
-        texto
-          .split('')
-          .map((ch, i) => (i < revelado || ch === ' ' ? ch : chars[Math.floor(Math.random() * chars.length)]))
-          .join(''),
-      )
-      if (quadro >= total) {
-        clearInterval(id)
-        setMostrado(texto)
-      }
-    }, 38)
-    return () => clearInterval(id)
-  }, [texto, reduzir])
-  return <span data-texto={texto} className="texto-eletrico">{mostrado}</span>
-}
-
-/** Liga o efeito de "holofote" que segue o mouse em todo elemento .spot */
-export function useHolofote() {
-  useEffect(() => {
-    const mover = (e: PointerEvent) => {
-      const alvo = (e.target as HTMLElement | null)?.closest?.('.spot') as HTMLElement | null
-      if (!alvo) return
-      const r = alvo.getBoundingClientRect()
-      alvo.style.setProperty('--mx', `${e.clientX - r.left}px`)
-      alvo.style.setProperty('--my', `${e.clientY - r.top}px`)
-    }
-    addEventListener('pointermove', mover, { passive: true })
-    return () => removeEventListener('pointermove', mover)
-  }, [])
-}
-
-export const entrar = {
-  pai: { hidden: {}, show: { transition: { staggerChildren: 0.05, delayChildren: 0.05 } } },
-  filho: {
-    hidden: { opacity: 0, y: 18, filter: 'blur(6px)' },
-    show: { opacity: 1, y: 0, filter: 'blur(0px)', transition: { duration: 0.5, ease: [0.16, 1, 0.3, 1] as const } },
-  },
+/** Gráfico radar dos atributos. Com Destreza e Poder altos, o desenho vira um raio. */
+export function Radar({ itens, max }: { itens: { nome: string; valor: number }[]; max: number }) {
+  const n = itens.length
+  const C = 170
+  const R = 112
+  const ponto = (i: number, f: number) => {
+    const a = (Math.PI * 2 * i) / n - Math.PI / 2
+    return [C + Math.cos(a) * R * f, C + Math.sin(a) * R * f] as const
+  }
+  const fr = (v: number) => Math.max(0.03, Math.min(1, v / max))
+  const forma = itens.map((it, i) => ponto(i, fr(it.valor)).join(',')).join(' ')
+  return (
+    <svg className="radar" viewBox="0 0 340 340" role="img" aria-label="Gráfico dos atributos">
+      {[0.25, 0.5, 0.75, 1].map((f) => (
+        <polygon key={f} className="radar-anel" points={itens.map((_, i) => ponto(i, f).join(',')).join(' ')} />
+      ))}
+      {itens.map((_, i) => {
+        const [x, y] = ponto(i, 1)
+        return <line key={i} className="radar-eixo" x1={C} y1={C} x2={x} y2={y} />
+      })}
+      <g className="radar-dados">
+        <polygon className="radar-forma" points={forma} />
+        {itens.map((it, i) => {
+          const [x, y] = ponto(i, fr(it.valor))
+          return <circle key={i} className="radar-ponto" cx={x} cy={y} r={2.8} />
+        })}
+      </g>
+      {itens.map((it, i) => {
+        const [x, y] = ponto(i, 1.14)
+        const anchor = Math.abs(x - C) < 10 ? 'middle' : x > C ? 'start' : 'end'
+        return (
+          <text key={i} x={x} y={y} textAnchor={anchor} dominantBaseline="middle" className="radar-rotulo">
+            {it.nome}
+          </text>
+        )
+      })}
+    </svg>
+  )
 }

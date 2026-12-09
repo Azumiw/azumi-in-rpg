@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { Ctx, type FichaCtx, type Rolagem } from './ctx'
 import type { Ficha } from './types'
 import {
@@ -22,31 +23,15 @@ import { Dano } from './components/Dano'
 import { Pericias } from './components/Pericias'
 import { Dados } from './components/Dados'
 import { Login } from './components/Login'
-import { Tempestade } from './components/fx/Tempestade'
-import { useHolofote } from './components/fx/Efeitos'
+import { Raio } from './components/fx/Efeitos'
 import { AnimatePresence, motion, MotionConfig } from 'motion/react'
-import {
-  CircleCheck,
-  Download,
-  Eye,
-  KeyRound,
-  LogOut,
-  Pencil,
-  Save,
-  ScrollText,
-  Swords,
-  Target,
-  TriangleAlert,
-  Undo2,
-  Upload,
-  Zap,
-} from 'lucide-react'
+import { CircleCheck, Download, Eye, KeyRound, LogOut, Pencil, Save, TriangleAlert, Undo2, Upload } from 'lucide-react'
 
 const ABAS = [
-  { id: 'ficha', nome: 'Ficha', Icone: ScrollText },
-  { id: 'skills', nome: 'Skills', Icone: Zap },
-  { id: 'dano', nome: 'Dano', Icone: Swords },
-  { id: 'pericias', nome: 'Perícias', Icone: Target },
+  { id: 'ficha', nome: 'Ficha' },
+  { id: 'skills', nome: 'Skills' },
+  { id: 'dano', nome: 'Dano' },
+  { id: 'pericias', nome: 'Perícias' },
 ] as const
 type AbaId = (typeof ABAS)[number]['id']
 
@@ -74,8 +59,9 @@ export default function App() {
   const [aba, setAba] = useState<AbaId>(abaDoHash)
   const [historico, setHistorico] = useState<Rolagem[]>([])
   const [dadosAberto, setDadosAberto] = useState(false)
-
-  useHolofote()
+  const [raio, setRaio] = useState(0)
+  const ultimoRaio = useRef(0)
+  const conteudoRef = useRef<HTMLElement>(null)
   const sujo = ficha !== null && JSON.stringify(ficha) !== original
 
   const aplicar = (f: Ficha, novoSha = '') => {
@@ -108,8 +94,22 @@ export default function App() {
     })()
   }, [])
 
+  // Troca de aba: a página nova entra cortada na diagonal (View Transitions, com fallback sem animação).
   useEffect(() => {
-    const f = () => setAba(abaDoHash())
+    const f = () => {
+      const nova = abaDoHash()
+      const trocar = () => {
+        flushSync(() => setAba(nova))
+        const el = conteudoRef.current
+        if (el) {
+          const topo = el.getBoundingClientRect().top + window.scrollY - 72
+          if (window.scrollY > topo) window.scrollTo({ top: topo })
+        }
+      }
+      const reduzir = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      if (document.startViewTransition && !reduzir) document.startViewTransition(trocar)
+      else trocar()
+    }
     window.addEventListener('hashchange', f)
     return () => window.removeEventListener('hashchange', f)
   }, [])
@@ -143,6 +143,12 @@ export default function App() {
   const registrarRolagem = useCallback((r: Rolagem) => {
     setHistorico((h) => [r, ...h].slice(0, 30))
     setDadosAberto(true)
+    // um raio por rolagem, no máximo um a cada 450ms
+    const agora = Date.now()
+    if (agora - ultimoRaio.current > 450) {
+      ultimoRaio.current = agora
+      setRaio(agora)
+    }
   }, [])
 
   const ctx = useMemo<FichaCtx | null>(
@@ -222,109 +228,113 @@ export default function App() {
   if (erroCarga)
     return (
       <div className="tela-centro">
-        <p>😵 {erroCarga}</p>
+        <span className="kanji-carga" aria-hidden>雷</span>
+        <p>{erroCarga}</p>
       </div>
     )
   if (!ficha || !ctx)
     return (
-      <div className="tela-centro">
-        <Tempestade />
-        <div className="carregando">
-          <Zap size={56} />
-        </div>
+      <div className="tela-centro" aria-busy="true">
+        <span className="kanji-carga pulsa" aria-hidden>雷</span>
+        <span className="sr-only">Carregando a ficha…</span>
       </div>
     )
+
+  const [primeiro, ...resto] = ficha.personagem.nome.split(' ')
 
   return (
     <Ctx.Provider value={ctx}>
       <MotionConfig reducedMotion="user">
-      <div className={`app ${editando ? 'modo-edicao' : ''}`}>
-        <Tempestade />
-        <header className="topo">
-          <a className="topo-marca" href="#ficha">
-            <span className="marca-icone">
-              <Zap size={18} strokeWidth={2.5} />
-            </span>
-            <span className="marca-texto">{ficha.personagem.nome.split(' ')[0]}</span>
+        <div className={`app ${editando ? 'modo-edicao' : ''}`}>
+          <a className="pular" href="#conteudo">
+            Pular para o conteúdo
           </a>
-          <nav className="abas">
-            {ABAS.map((a) => (
-              <a key={a.id} href={`#${a.id}`} className={`aba ${aba === a.id ? 'ativa' : ''}`}>
-                {aba === a.id && (
-                  <motion.span
-                    layoutId="aba-pilula"
-                    className="aba-pilula"
-                    transition={{ type: 'spring', stiffness: 420, damping: 34 }}
-                  />
-                )}
-                <a.Icone size={16} className="aba-icone" />
-                <span className="aba-nome">{a.nome}</span>
-              </a>
-            ))}
-          </nav>
-          <div className="topo-acoes">
-            {sessao ? (
-              <>
-                <button className={`btn ${editando ? 'ativo' : ''}`} onClick={() => setEditando(!editando)}>
-                  {editando ? <Eye size={16} /> : <Pencil size={16} />} {editando ? 'Ver' : 'Editar'}
+          <header className="topo">
+            <a className="topo-marca" href="#ficha" aria-label={`${ficha.personagem.nome}: início`}>
+              <span className="topo-kanji" aria-hidden>
+                雷
+              </span>
+              <span className="topo-nome">
+                {primeiro}
+                {resto.length > 0 && <span className="topo-nome-2"> {resto.join(' ')}</span>}
+              </span>
+            </a>
+            <nav className="abas" aria-label="Seções da ficha">
+              {ABAS.map((a, i) => (
+                <a
+                  key={a.id}
+                  href={`#${a.id}`}
+                  className={`aba ${aba === a.id ? 'ativa' : ''}`}
+                  aria-current={aba === a.id ? 'page' : undefined}
+                >
+                  {aba === a.id && (
+                    <motion.span
+                      layoutId="aba-marca"
+                      className="aba-marca"
+                      transition={{ type: 'spring', duration: 0.45, bounce: 0.15 }}
+                    />
+                  )}
+                  <span className="aba-num">0{i + 1}</span>
+                  <span className="aba-nome">{a.nome}</span>
+                </a>
+              ))}
+            </nav>
+            <div className="topo-acoes">
+              {sessao ? (
+                <>
+                  <button className={`btn ${editando ? 'ativo' : ''}`} onClick={() => setEditando(!editando)}>
+                    {editando ? <Eye size={16} /> : <Pencil size={16} />}
+                    <span className="btn-txt">{editando ? 'Ver' : 'Editar'}</span>
+                  </button>
+                  <div className="usuario" title={`${sessao.usuario.login} · ${sessao.repo.dono}/${sessao.repo.repo}`}>
+                    {sessao.usuario.avatar && <img src={sessao.usuario.avatar} alt="" />}
+                    <button className="btn-icone" onClick={sair} title="Sair" aria-label="Sair">
+                      <LogOut size={15} />
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <button className="btn btn-entrar" onClick={() => setMostrarLogin(true)}>
+                  <KeyRound size={15} /> <span className="btn-txt">Entrar</span>
                 </button>
-                <div className="usuario" title={`${sessao.usuario.login} · ${sessao.repo.dono}/${sessao.repo.repo}`}>
-                  {sessao.usuario.avatar && <img src={sessao.usuario.avatar} alt="" />}
-                  <button className="btn-icone" onClick={sair} title="Sair" aria-label="Sair">
-                    <LogOut size={15} />
+              )}
+            </div>
+          </header>
+
+          <AnimatePresence>
+            {editando && (
+              <motion.div
+                className="barra-edicao"
+                initial={{ opacity: 0, y: -8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8, transition: { duration: 0.15 } }}
+                transition={{ duration: 0.24, ease: [0.19, 1, 0.22, 1] }}
+              >
+                <span className={`barra-edicao-txt ${sujo ? 'sujo' : ''}`} role="status">
+                  {sujo ? <span className="ponto-sujo" /> : <CircleCheck size={16} />}
+                  {sujo ? 'Mudanças não salvas' : 'Tudo salvo'}
+                </span>
+                <div className="barra-edicao-acoes">
+                  <button className="btn-link" onClick={exportar}>
+                    <Download size={14} /> exportar
+                  </button>
+                  <button className="btn-link" onClick={importar}>
+                    <Upload size={14} /> importar
+                  </button>
+                  <button className="btn" onClick={descartar} disabled={!sujo}>
+                    <Undo2 size={16} /> Descartar
+                  </button>
+                  <button className="btn primario" onClick={salvar} disabled={!sujo || salvando}>
+                    <Save size={16} /> {salvando ? 'Salvando…' : 'Salvar'}
                   </button>
                 </div>
-              </>
-            ) : (
-              <button className="btn btn-entrar" onClick={() => setMostrarLogin(true)}>
-                <KeyRound size={16} /> Entrar
-              </button>
+              </motion.div>
             )}
-          </div>
-        </header>
+          </AnimatePresence>
 
-        <AnimatePresence>
-        {editando && (
-          <motion.div
-            className="barra-edicao"
-            initial={{ opacity: 0, y: -12 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -12 }}
-            transition={{ duration: 0.25 }}
-          >
-            <span className={`barra-edicao-txt ${sujo ? 'sujo' : ''}`}>
-              {sujo ? <span className="ponto-vivo amarelo" /> : <CircleCheck size={16} />}
-              {sujo ? 'Mudanças não salvas' : 'Tudo salvo'}
-            </span>
-            <div className="barra-edicao-acoes">
-              <button className="btn-link" onClick={exportar}>
-                <Download size={14} /> exportar
-              </button>
-              <button className="btn-link" onClick={importar}>
-                <Upload size={14} /> importar
-              </button>
-              <button className="btn" onClick={descartar} disabled={!sujo}>
-                <Undo2 size={16} /> Descartar
-              </button>
-              <button className={`btn primario ${sujo ? 'pulsando' : ''}`} onClick={salvar} disabled={!sujo || salvando}>
-                <Save size={16} /> {salvando ? 'Salvando…' : 'Salvar'}
-              </button>
-            </div>
-          </motion.div>
-        )}
-        </AnimatePresence>
-
-        <main className="conteudo">
-          <Hero />
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={aba}
-              className="pagina"
-              initial={{ opacity: 0, y: 16, filter: 'blur(4px)' }}
-              animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-              exit={{ opacity: 0, y: -10, filter: 'blur(4px)' }}
-              transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-            >
+          <main id="conteudo" tabIndex={-1}>
+            <Hero />
+            <section ref={conteudoRef} className="pagina" aria-label={ABAS.find((a) => a.id === aba)?.nome}>
               {aba === 'ficha' && (
                 <>
                   <Atributos />
@@ -334,45 +344,57 @@ export default function App() {
               {aba === 'skills' && <Skills />}
               {aba === 'dano' && <Dano />}
               {aba === 'pericias' && <Pericias />}
-            </motion.div>
+            </section>
+          </main>
+
+          <footer className="rodape">
+            <div className="rodape-linha">
+              <span>
+                {ficha.personagem.titulo || 'Ficha de personagem'} · {ficha.skills.length} skills · {ficha.ataques.length}{' '}
+                rolagens prontas
+              </span>
+              {!editando && (
+                <button className="btn-link" onClick={exportar}>
+                  <Download size={14} /> baixar ficha (JSON)
+                </button>
+              )}
+            </div>
+            <div className="rodape-marca" aria-hidden>
+              <span className="rodape-palavra">{primeiro}</span>
+              <span className="rodape-kanji">雷</span>
+            </div>
+          </footer>
+
+          <Dados
+            historico={historico}
+            onRolar={registrarRolagem}
+            onLimpar={() => setHistorico((h) => h.slice(0, 1))}
+            aberto={dadosAberto}
+            setAberto={setDadosAberto}
+          />
+          <Raio disparo={raio} />
+
+          <AnimatePresence>
+            {mostrarLogin && <Login onEntrar={fazerLogin} onFechar={() => setMostrarLogin(false)} />}
           </AnimatePresence>
-        </main>
-
-        <footer className="rodape">
-          {!editando && (
-            <button className="btn-link" onClick={exportar}>
-              <Download size={14} /> baixar ficha (JSON)
-            </button>
-          )}
-        </footer>
-
-        <Dados
-          historico={historico}
-          onRolar={registrarRolagem}
-          onLimpar={() => setHistorico((h) => h.slice(0, 1))}
-          aberto={dadosAberto}
-          setAberto={setDadosAberto}
-        />
-
-        <AnimatePresence>
-          {mostrarLogin && <Login onEntrar={fazerLogin} onFechar={() => setMostrarLogin(false)} />}
-        </AnimatePresence>
-        <AnimatePresence>
-          {aviso && (
-            <motion.div
-              key={aviso.texto}
-              className={`toast ${aviso.tipo}`}
-              initial={{ opacity: 0, y: 30, scale: 0.9, x: '-50%' }}
-              animate={{ opacity: 1, y: 0, scale: 1, x: '-50%' }}
-              exit={{ opacity: 0, y: 20, scale: 0.95, x: '-50%' }}
-              transition={{ type: 'spring', stiffness: 400, damping: 28 }}
-            >
-              {aviso.tipo === 'ok' ? <CircleCheck size={18} /> : <TriangleAlert size={18} />}
-              {aviso.texto}
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
+          <div className="toast-area" aria-live="polite">
+            <AnimatePresence>
+              {aviso && (
+                <motion.div
+                  key={aviso.texto}
+                  className={`toast ${aviso.tipo}`}
+                  initial={{ opacity: 0, y: '100%' }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: 12, transition: { duration: 0.2 } }}
+                  transition={{ duration: 0.4, ease: 'easeInOut' }}
+                >
+                  {aviso.tipo === 'ok' ? <CircleCheck size={18} /> : <TriangleAlert size={18} />}
+                  {aviso.texto}
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+        </div>
       </MotionConfig>
     </Ctx.Provider>
   )
