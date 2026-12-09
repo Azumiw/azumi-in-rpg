@@ -578,27 +578,27 @@
       "itens": [
         {
           "nome": "Física",
-          "pontos": 5,
+          "pontos": 2,
           "dica": "resistência relacionada ao seu corpo"
         },
         {
           "nome": "Mental",
-          "pontos": 3,
+          "pontos": 2,
           "dica": "resistência relacionada à sua mente"
         },
         {
           "nome": "Resiliência",
-          "pontos": 3,
+          "pontos": 2,
           "dica": "eficiência com a qual seu corpo se recupera de danos"
         },
         {
           "nome": "Resistência",
-          "pontos": 5,
+          "pontos": 3,
           "dica": ""
         },
         {
           "nome": "Fôlego",
-          "pontos": 5,
+          "pontos": 2,
           "dica": ""
         }
       ]
