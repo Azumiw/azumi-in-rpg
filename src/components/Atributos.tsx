@@ -1,6 +1,10 @@
+import { motion } from 'motion/react'
 import { useFicha } from '../ctx'
-import { ATRIBUTOS, destrezaFinal, fmtNum } from '../calc'
+import { ATRIBUTOS, destrezaFinal } from '../calc'
 import { Num } from './Campo'
+import { Anel, entrar, NumeroAnimado } from './fx/Efeitos'
+import { IconeAtributo } from './icones'
+import { Activity, CloudLightning } from 'lucide-react'
 
 export function Atributos() {
   const { ficha, update } = useFicha()
@@ -8,43 +12,48 @@ export function Atributos() {
   const maior = Math.max(...ATRIBUTOS.map((a) => p.atributos[a.key]), 1)
 
   return (
-    <section className="painel">
-      <h2 className="painel-titulo">Atributos</h2>
-      <div className="grade-atributos">
+    <section className="painel spot">
+      <h2 className="painel-titulo">
+        <Activity size={17} /> Atributos
+      </h2>
+      <motion.div className="grade-atributos" variants={entrar.pai} initial="hidden" animate="show">
         {ATRIBUTOS.map((a) => {
           const v = p.atributos[a.key]
           return (
-            <div key={a.key} className="atributo">
-              <div className="atributo-topo">
-                <span className="atributo-icone">{a.icone}</span>
+            <motion.div key={a.key} variants={entrar.filho} className={`atributo spot attr-${a.key}`}>
+              <Anel fracao={v / maior} tamanho={54} espessura={4} cor={`var(--cor-${a.key})`}>
+                <IconeAtributo k={a.key} size={20} />
+              </Anel>
+              <div className="atributo-corpo">
                 <span className="atributo-nome">{a.nome}</span>
+                <span className="atributo-valor">
+                  <Num valor={v} onChange={(n) => update((d) => void (d.personagem.atributos[a.key] = n ?? 0))} />
+                </span>
               </div>
-              <div className="atributo-valor">
-                <Num valor={v} onChange={(n) => update((d) => void (d.personagem.atributos[a.key] = n ?? 0))} />
-              </div>
-              <div className="atributo-barra">
-                <div style={{ width: `${Math.min(100, (v / maior) * 100)}%` }} />
-              </div>
-            </div>
+            </motion.div>
           )
         })}
-        <div className="atributo calculado" title={p.notaMultDestreza}>
-          <div className="atributo-topo">
-            <span className="atributo-icone">🌩️</span>
+        <motion.div variants={entrar.filho} className="atributo calculado spot" title={p.notaMultDestreza}>
+          <div className="atributo-icone-calc">
+            <CloudLightning size={26} />
+          </div>
+          <div className="atributo-corpo">
             <span className="atributo-nome">Destreza final</span>
+            <span className="atributo-valor">
+              <NumeroAnimado valor={destrezaFinal(ficha)} />
+            </span>
+            <span className="atributo-sub">
+              Destreza ×{' '}
+              <Num
+                valor={p.multDestreza}
+                passo={0.01}
+                largura="4.5rem"
+                onChange={(n) => update((d) => void (d.personagem.multDestreza = n ?? 1))}
+              />
+            </span>
           </div>
-          <div className="atributo-valor">{fmtNum(destrezaFinal(ficha))}</div>
-          <div className="atributo-sub">
-            Destreza ×{' '}
-            <Num
-              valor={p.multDestreza}
-              passo={0.01}
-              largura="4.5rem"
-              onChange={(n) => update((d) => void (d.personagem.multDestreza = n ?? 1))}
-            />
-          </div>
-        </div>
-      </div>
+        </motion.div>
+      </motion.div>
       <p className="legenda">
         <span className="tag editavel">ciano</span> você edita · <span className="tag calc">amarelo</span> é calculado
         sozinho

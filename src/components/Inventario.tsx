@@ -1,5 +1,8 @@
 import { useFicha } from '../ctx'
+import { motion } from 'motion/react'
+import { Backpack, Coins, ExternalLink, Gem, Link2 } from 'lucide-react'
 import { BotaoAdicionar, BotaoRemover, Num, Texto } from './Campo'
+import { entrar } from './fx/Efeitos'
 
 export function Inventario() {
   const { ficha, editando, update } = useFicha()
@@ -7,11 +10,11 @@ export function Inventario() {
 
   return (
     <div className="duas-colunas">
-      <section className="painel">
-        <h2 className="painel-titulo">Inventário</h2>
-        <ul className="inventario">
+      <section className="painel spot">
+        <h2 className="painel-titulo"><Backpack size={17} /> Inventário</h2>
+        <motion.ul className="inventario" variants={entrar.pai} initial="hidden" animate="show">
           {ficha.inventario.map((it, i) => (
-            <li key={i} className="inv-item">
+            <motion.li key={i} variants={entrar.filho} className="inv-item">
               <span className="inv-bolinha" />
               <div className="inv-texto">
                 <Texto
@@ -39,18 +42,18 @@ export function Inventario() {
                 </span>
               )}
               <BotaoRemover onClick={() => update((d) => void d.inventario.splice(i, 1))} />
-            </li>
+            </motion.li>
           ))}
-        </ul>
+        </motion.ul>
         <BotaoAdicionar onClick={() => update((d) => void d.inventario.push({ item: '', qtd: null, obs: '' }))}>
           item
         </BotaoAdicionar>
       </section>
 
-      <section className="painel">
-        <h2 className="painel-titulo">Recursos</h2>
+      <section className="painel spot">
+        <h2 className="painel-titulo"><Gem size={17} /> Recursos</h2>
         <dl className="recursos">
-          <dt>💲 Dinheiro</dt>
+          <dt><Coins size={15} /> Dinheiro</dt>
           <dd>
             <Num valor={r.dinheiro} onChange={(v) => update((d) => void (d.recursos.dinheiro = v ?? 0))} />
           </dd>
@@ -63,7 +66,7 @@ export function Inventario() {
             <Texto valor={r.manaPactos} vazio="—" onChange={(v) => update((d) => void (d.recursos.manaPactos = v))} />
           </dd>
         </dl>
-        <h3 className="sub-titulo">Links</h3>
+        <h3 className="sub-titulo"><Link2 size={14} /> Links</h3>
         <ul className="links">
           {r.links.map((l, i) => (
             <li key={i}>
@@ -77,7 +80,7 @@ export function Inventario() {
               ) : (
                 <>
                   <a href={l.url} target="_blank" rel="noreferrer" className="link-bonito">
-                    {l.nome} ↗
+                    {l.nome} <ExternalLink size={15} />
                   </a>
                   {l.obs && <p className="link-obs">{linkify(l.obs)}</p>}
                 </>

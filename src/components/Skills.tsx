@@ -1,6 +1,9 @@
 import { useFicha } from '../ctx'
 import type { Skill } from '../types'
+import { motion } from 'motion/react'
+import { NotebookPen, TriangleAlert } from 'lucide-react'
 import { BotaoAdicionar, BotaoRemover, Texto } from './Campo'
+import { entrar, Inclinar } from './fx/Efeitos'
 import { RollChip } from './RollChip'
 
 const novaSkill = (): Skill => ({
@@ -22,12 +25,13 @@ export function Skills() {
 
   return (
     <>
-      <div className="grade-skills">
+      <motion.div className="grade-skills" variants={entrar.pai} initial="hidden" animate="show">
         {ficha.skills.map((s, i) => {
           const at = ficha.ataques.find((a) => a.id === s.ataque)
           const set = (mut: (sk: Skill) => void) => update((d) => mut(d.skills[i]))
           return (
-            <article key={s.id} className={`skill ${s.grau ? 'grau-' + s.grau : ''}`}>
+            <Inclinar key={s.id} className="skill-wrap" forca={5} desligado={editando}>
+            <motion.article variants={entrar.filho} className={`skill spot ${s.grau ? 'grau-' + s.grau : ''}`}>
               <header className="skill-topo">
                 <h3 className="skill-nome">
                   {editando ? <Texto valor={s.nome} onChange={(v) => set((k) => void (k.nome = v))} /> : s.nome}
@@ -60,7 +64,7 @@ export function Skills() {
                 )}
                 {!s.custo && !s.limite && s.resumoCusto && s.resumoCusto !== '—' && !editando && (
                   <div className="skill-campo custo">
-                    <dt>Custo / limite</dt>
+                    <dt>Resumo</dt>
                     <dd>{s.resumoCusto}</dd>
                   </div>
                 )}
@@ -94,7 +98,7 @@ export function Skills() {
                 <div className="notas">
                   {s.notas.map((n, j) => (
                     <div key={j} className="nota">
-                      <span>⚠ Conferir:</span>{' '}
+                      <span><TriangleAlert size={14} /> Conferir:</span>{' '}
                       <Texto valor={n} multi onChange={(v) => set((k) => void (k.notas[j] = v))} />
                       <BotaoRemover onClick={() => set((k) => void k.notas.splice(j, 1))} />
                     </div>
@@ -102,14 +106,15 @@ export function Skills() {
                   <BotaoAdicionar onClick={() => set((k) => void k.notas.push(''))}>nota</BotaoAdicionar>
                 </div>
               )}
-            </article>
+            </motion.article>
+            </Inclinar>
           )
         })}
-      </div>
+      </motion.div>
       <BotaoAdicionar onClick={() => update((d) => void d.skills.push(novaSkill()))}>skill</BotaoAdicionar>
 
-      <section className="painel rascunhos">
-        <h2 className="painel-titulo">Rascunhos (ainda sem descrição)</h2>
+      <section className="painel rascunhos spot">
+        <h2 className="painel-titulo"><NotebookPen size={17} /> Rascunhos (ainda sem descrição)</h2>
         <ul>
           {ficha.rascunhos.map((r, i) => (
             <li key={i}>

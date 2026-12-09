@@ -1,6 +1,9 @@
 import { useFicha } from '../ctx'
 import { ATRIBUTOS, fmtNum, statusDistribuicao } from '../calc'
+import { motion } from 'motion/react'
 import { BotaoAdicionar, BotaoRemover, Num, Texto } from './Campo'
+import { entrar, NumeroAnimado } from './fx/Efeitos'
+import { IconeAtributo } from './icones'
 
 export function Pericias() {
   const { ficha, editando, update } = useFicha()
@@ -11,19 +14,19 @@ export function Pericias() {
         Os totais vêm dos atributos · distribua os pontos · passe o mouse (ou toque) nas perícias com{' '}
         <span className="dica-icone">?</span> pra ver o que cada uma significa
       </p>
-      <div className="grade-pericias">
+      <motion.div className="grade-pericias" variants={entrar.pai} initial="hidden" animate="show">
         {ficha.pericias.map((g, gi) => {
           const total = ficha.personagem.atributos[g.atributo]
           const dist = g.itens.reduce((s, p) => s + (p.pontos || 0), 0)
           const st = statusDistribuicao(total, dist)
           const meta = ATRIBUTOS.find((a) => a.key === g.atributo)
           return (
-            <section key={g.atributo} className="painel pericia-grupo">
+            <motion.section key={g.atributo} variants={entrar.filho} className={`painel pericia-grupo spot attr-${g.atributo}`}>
               <header className="pericia-topo">
                 <h2 className="painel-titulo">
-                  {meta?.icone} {meta?.nome}
+                  <IconeAtributo k={g.atributo} size={18} className="icone-attr" /> {meta?.nome}
                 </h2>
-                <span className="pericia-total calc">{fmtNum(total)}</span>
+                <span className="pericia-total calc"><NumeroAnimado valor={total} /></span>
               </header>
               <div className={`status ${st.tipo}`}>
                 <span>
@@ -32,9 +35,11 @@ export function Pericias() {
                 <span>{st.texto}</span>
               </div>
               <div className="progresso">
-                <div
+                <motion.div
                   className={st.tipo}
-                  style={{ width: `${total > 0 ? Math.min(100, (dist / total) * 100) : 0}%` }}
+                  initial={{ width: 0 }}
+                  animate={{ width: `${total > 0 ? Math.min(100, (dist / total) * 100) : 0}%` }}
+                  transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
                 />
               </div>
               <ul className="pericia-lista">
@@ -79,10 +84,10 @@ export function Pericias() {
               >
                 perícia
               </BotaoAdicionar>
-            </section>
+            </motion.section>
           )
         })}
-      </div>
+      </motion.div>
     </>
   )
 }

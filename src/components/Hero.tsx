@@ -1,6 +1,9 @@
+import { motion } from 'motion/react'
+import { Coins, Droplet, Gauge, Heart, Sparkles, Zap } from 'lucide-react'
 import { useFicha } from '../ctx'
 import { hpMaxRegra } from '../calc'
 import { Num, Texto } from './Campo'
+import { Inclinar, TextoEletrico } from './fx/Efeitos'
 
 export function Hero() {
   const { ficha, editando, update } = useFicha()
@@ -15,22 +18,46 @@ export function Hero() {
       d.personagem.hp.atual = Math.max(0, Math.min(d.personagem.hp.max, d.personagem.hp.atual + delta))
     })
 
+  const stats = [
+    { cls: 'mana', icone: <Droplet size={16} />, nome: 'Mana', valor: p.mana, set: (v: number) => update((d) => void (d.personagem.mana = v)) },
+    { cls: 'xp', icone: <Sparkles size={16} />, nome: 'XP', valor: p.xp, set: (v: number) => update((d) => void (d.personagem.xp = v)) },
+    { cls: 'velocidade', icone: <Gauge size={16} />, nome: 'Velocidade', valor: ficha.velocidade.valor, set: (v: number) => update((d) => void (d.velocidade.valor = v)), dica: ficha.velocidade.nota },
+    { cls: 'dinheiro', icone: <Coins size={16} />, nome: 'Dinheiro', valor: ficha.recursos.dinheiro, set: (v: number) => update((d) => void (d.recursos.dinheiro = v)) },
+  ]
+
   return (
-    <section className="hero">
-      <div className="hero-avatar">
-        <img src={avatarSrc} alt={p.nome} />
-        <div className="hero-avatar-glow" />
+    <motion.section
+      className="hero spot"
+      initial={{ opacity: 0, y: 24 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+    >
+      <div className="hero-raio-gigante" aria-hidden>
+        <Zap strokeWidth={1} />
       </div>
+
+      <Inclinar className="hero-avatar" forca={12}>
+        <div className="hero-avatar-anel" aria-hidden />
+        <div className="hero-avatar-orbita" aria-hidden>
+          <span />
+          <span />
+        </div>
+        <div className="hero-avatar-moldura">
+          <img src={avatarSrc} alt={p.nome} />
+          <div className="hero-avatar-brilho" />
+        </div>
+      </Inclinar>
+
       <div className="hero-info">
         <div className="hero-kicker">
+          <span className="ponto-vivo" />
           <Texto valor={p.titulo} onChange={(v) => update((d) => void (d.personagem.titulo = v))} placeholder="Título" />
         </div>
         <h1 className="hero-nome">
-          <span className="raio">⚡</span>
           {editando ? (
             <Texto valor={p.nome} onChange={(v) => update((d) => void (d.personagem.nome = v))} />
           ) : (
-            p.nome
+            <TextoEletrico texto={p.nome} />
           )}
         </h1>
         {editando && (
@@ -42,7 +69,9 @@ export function Hero() {
 
         <div className="barra-hp">
           <div className="barra-hp-topo">
-            <span className="rotulo">HP</span>
+            <span className="rotulo">
+              <Heart size={15} className="icone-hp" /> Vida
+            </span>
             <span className="valor-hp">
               <Num valor={p.hp.atual} onChange={(v) => update((d) => void (d.personagem.hp.atual = v ?? 0))} largura="5rem" />
               <span className="sep">/</span>
@@ -50,18 +79,34 @@ export function Hero() {
             </span>
           </div>
           <div className={`barra-trilho ${tom}`}>
-            <div className="barra-cheio" style={{ width: `${pct * 100}%` }} />
+            <motion.div
+              className="barra-fantasma"
+              animate={{ width: `${pct * 100}%` }}
+              transition={{ delay: 0.45, duration: 0.8, ease: 'easeOut' }}
+            />
+            <motion.div
+              className="barra-cheio"
+              initial={{ width: 0 }}
+              animate={{ width: `${pct * 100}%` }}
+              transition={{ type: 'spring', stiffness: 120, damping: 20 }}
+            />
+            <div className="barra-segmentos" />
           </div>
           {editando && (
             <div className="hp-rapido">
               {[-10, -5, -1, +1, +5, +10].map((n) => (
-                <button key={n} className={`chip ${n < 0 ? 'neg' : 'pos'}`} onClick={() => ajustarHp(n)}>
+                <motion.button
+                  key={n}
+                  whileTap={{ scale: 0.85 }}
+                  className={`chip ${n < 0 ? 'neg' : 'pos'}`}
+                  onClick={() => ajustarHp(n)}
+                >
                   {n > 0 ? `+${n}` : n}
-                </button>
+                </motion.button>
               ))}
-              <button className="chip" onClick={() => ajustarHp(p.hp.max)}>
+              <motion.button whileTap={{ scale: 0.85 }} className="chip" onClick={() => ajustarHp(p.hp.max)}>
                 cheio
-              </button>
+              </motion.button>
             </div>
           )}
           <div className={`regra ${p.hp.max === regra ? 'ok' : 'aviso'}`}>
@@ -72,32 +117,23 @@ export function Hero() {
         </div>
 
         <div className="hero-stats">
-          <div className="stat-chip mana">
-            <span className="rotulo">Mana</span>
-            <Num valor={p.mana} onChange={(v) => update((d) => void (d.personagem.mana = v ?? 0))} largura="5rem" />
-          </div>
-          <div className="stat-chip xp">
-            <span className="rotulo">XP</span>
-            <Num valor={p.xp} onChange={(v) => update((d) => void (d.personagem.xp = v ?? 0))} largura="5rem" />
-          </div>
-          <div className="stat-chip velocidade" title={ficha.velocidade.nota}>
-            <span className="rotulo">Velocidade</span>
-            <Num
-              valor={ficha.velocidade.valor}
-              onChange={(v) => update((d) => void (d.velocidade.valor = v ?? 0))}
-              largura="5rem"
-            />
-          </div>
-          <div className="stat-chip dinheiro">
-            <span className="rotulo">💲 Dinheiro</span>
-            <Num
-              valor={ficha.recursos.dinheiro}
-              onChange={(v) => update((d) => void (d.recursos.dinheiro = v ?? 0))}
-              largura="7rem"
-            />
-          </div>
+          {stats.map((s, i) => (
+            <motion.div
+              key={s.cls}
+              className={`stat-chip spot ${s.cls}`}
+              title={s.dica}
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.25 + i * 0.07, duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+            >
+              <span className="rotulo">
+                {s.icone} {s.nome}
+              </span>
+              <Num valor={s.valor} onChange={(v) => s.set(v ?? 0)} largura="6rem" />
+            </motion.div>
+          ))}
         </div>
       </div>
-    </section>
+    </motion.section>
   )
 }
