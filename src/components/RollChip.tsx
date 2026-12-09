@@ -19,7 +19,7 @@ export function RollChip({ ataque, titulo }: { ataque: Ataque; titulo?: string }
 
   return (
     <div className="roll-chip">
-      <code className="roll-texto" title="Clique pra copiar" onClick={copiar}>
+      <button type="button" className="roll-texto" title="Copiar a rolagem" onClick={copiar}>
         {copiado ? (
           <span className="copiado">
             <Check size={14} /> copiado
@@ -27,22 +27,22 @@ export function RollChip({ ataque, titulo }: { ataque: Ataque; titulo?: string }
         ) : (
           r.texto || '—'
         )}
-      </code>
-      <motion.button
+      </button>
+      <button
+        type="button"
         className="btn-rolar"
         title="Rolar"
         aria-label={`Rolar ${titulo ?? ataque.nome}`}
-        whileHover={{ scale: 1.08 }}
-        whileTap={{ scale: 0.9 }}
         onClick={() => {
-          dado.start({ rotate: [0, -25, 380, 360], transition: { duration: 0.6, ease: 'easeOut' } })
+          dado.start({ rotate: [0, -30, 200, 180], transition: { duration: 0.45, ease: [0.19, 1, 0.22, 1] } })
           registrarRolagem({ ...rolar(r), titulo: titulo ?? ataque.nome, expr: r.texto, quando: Date.now() })
         }}
       >
         <motion.span animate={dado} style={{ display: 'inline-flex' }}>
-          <Dices size={17} />
+          <Dices size={18} />
         </motion.span>
-      </motion.button>
+        <span className="btn-rolar-txt">Rolar</span>
+      </button>
     </div>
   )
 }

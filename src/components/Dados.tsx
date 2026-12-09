@@ -13,41 +13,33 @@ interface Props {
 }
 
 const RAPIDOS = ['d4', 'd6', 'd8', 'd10', 'd12', 'd20', 'd100']
+const EASE = [0.19, 1, 0.22, 1] as const
 
-/** Mostra números aleatórios por um instante antes de cair no resultado. */
+/** Embaralha por um instante (~0,3s) antes de cair no resultado. */
 function TotalRolando({ total, chave }: { total: number; chave: number }) {
   const [mostrado, setMostrado] = useState(total)
-  const [rolando, setRolando] = useState(false)
   const reduzir = useReducedMotion()
   useEffect(() => {
     if (reduzir || Date.now() - chave > 600) {
       setMostrado(total)
       return
     }
-    setRolando(true)
     const teto = Math.max(20, Math.abs(total) * 1.3)
     let n = 0
     const id = setInterval(() => {
       n++
       setMostrado(Math.floor(Math.random() * teto))
-      if (n > 12) {
+      if (n > 7) {
         clearInterval(id)
         setMostrado(total)
-        setRolando(false)
       }
-    }, 45)
+    }, 40)
     return () => clearInterval(id)
   }, [chave, total, reduzir])
   return (
-    <motion.div
-      key={chave}
-      className={`dados-total ${rolando ? 'rolando' : 'parou'}`}
-      initial={{ scale: 0.6, opacity: 0 }}
-      animate={{ scale: 1, opacity: 1 }}
-      transition={{ type: 'spring', stiffness: 400, damping: 18 }}
-    >
+    <output className="dados-total" aria-live="polite">
       {mostrado.toLocaleString('pt-BR')}
-    </motion.div>
+    </output>
   )
 }
 
@@ -55,6 +47,13 @@ export function Dados({ historico, onRolar, onLimpar, aberto, setAberto }: Props
   const [expr, setExpr] = useState('')
   const [erro, setErro] = useState(false)
   const ultima = historico[0]
+
+  useEffect(() => {
+    if (!aberto) return
+    const f = (e: KeyboardEvent) => e.key === 'Escape' && setAberto(false)
+    window.addEventListener('keydown', f)
+    return () => window.removeEventListener('keydown', f)
+  }, [aberto, setAberto])
 
   const rolar = (e: string) => {
     const r = rolarExpressao(e)
@@ -71,99 +70,86 @@ export function Dados({ historico, onRolar, onLimpar, aberto, setAberto }: Props
       <AnimatePresence>
         {aberto && (
           <motion.div
+            id="painel-dados"
             className="dados-painel"
             role="dialog"
             aria-label="Rolador de dados"
-            initial={{ opacity: 0, y: 20, scale: 0.92, filter: 'blur(8px)' }}
-            animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
-            exit={{ opacity: 0, y: 16, scale: 0.94, filter: 'blur(6px)' }}
-            transition={{ type: 'spring', stiffness: 380, damping: 30 }}
-            style={{ transformOrigin: 'bottom right' }}
+            initial={{ opacity: 0, scale: 0.96, y: 8 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.97, y: 6, transition: { duration: 0.16 } }}
+            transition={{ duration: 0.26, ease: EASE }}
           >
             {ultima ? (
-              <div className="dados-ultima">
+              <div className="dados-ultima" key={ultima.quando}>
                 <div className="dados-ultima-titulo">{ultima.titulo}</div>
                 <TotalRolando total={ultima.total} chave={ultima.quando} />
                 <div className="dados-partes">{ultima.partes}</div>
               </div>
             ) : (
               <div className="dados-vazio">
-                <Dices size={28} />
-                <span>Role um dado ou clique no dado de uma skill.</span>
+                <span className="dados-vazio-kanji" aria-hidden>
+                  雷
+                </span>
+                <span>Role um dado aqui ou use o botão Rolar de uma skill.</span>
               </div>
             )}
-            <div className="dados-rapidos">
-              {RAPIDOS.map((d) => (
-                <motion.button key={d} whileTap={{ scale: 0.85, rotate: -8 }} className="chip" onClick={() => rolar(d)}>
-                  {d}
-                </motion.button>
-              ))}
-            </div>
-            <form
-              className="dados-form"
-              onSubmit={(e) => {
-                e.preventDefault()
-                if (expr.trim()) rolar(expr)
-              }}
-            >
-              <input
-                className={`campo ${erro ? 'erro' : ''}`}
-                placeholder="ex: 2d20+5"
-                value={expr}
-                onChange={(e) => {
-                  setExpr(e.target.value)
-                  setErro(false)
+            <div className="dados-corpo">
+              <div className="dados-rapidos">
+                {RAPIDOS.map((d) => (
+                  <button key={d} className="chip" onClick={() => rolar(d)}>
+                    {d}
+                  </button>
+                ))}
+              </div>
+              <form
+                className="dados-form"
+                onSubmit={(e) => {
+                  e.preventDefault()
+                  if (expr.trim()) rolar(expr)
                 }}
-              />
-              <button className="btn primario">Rolar</button>
-            </form>
-            {historico.length > 1 && (
-              <>
-                <ul className="dados-historico">
-                  <AnimatePresence initial={false}>
+              >
+                <input
+                  className={`campo ${erro ? 'erro' : ''}`}
+                  placeholder="ex: 2d20+5"
+                  aria-label="Expressão de dados"
+                  aria-invalid={erro}
+                  value={expr}
+                  onChange={(e) => {
+                    setExpr(e.target.value)
+                    setErro(false)
+                  }}
+                />
+                <button className="btn primario">Rolar</button>
+              </form>
+              {historico.length > 1 && (
+                <>
+                  <ul className="dados-historico">
                     {historico.slice(1, 8).map((h) => (
-                      <motion.li
-                        key={h.quando}
-                        layout
-                        initial={{ opacity: 0, x: -10 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        exit={{ opacity: 0 }}
-                      >
+                      <li key={h.quando}>
                         <span>{h.titulo}</span>
                         <strong>{h.total.toLocaleString('pt-BR')}</strong>
-                      </motion.li>
+                      </li>
                     ))}
-                  </AnimatePresence>
-                </ul>
-                <button className="btn-link" onClick={onLimpar}>
-                  <Trash2 size={13} /> limpar histórico
-                </button>
-              </>
-            )}
+                  </ul>
+                  <button className="btn-link" onClick={onLimpar}>
+                    <Trash2 size={13} /> limpar histórico
+                  </button>
+                </>
+              )}
+            </div>
           </motion.div>
         )}
       </AnimatePresence>
-      <motion.button
-        className="dados-fab"
+      <button
+        className={`dados-fab ${aberto ? 'aberto' : ''}`}
         onClick={() => setAberto(!aberto)}
-        aria-label="Dados"
+        aria-expanded={aberto}
+        aria-controls="painel-dados"
+        aria-label={aberto ? 'Fechar dados' : 'Abrir dados'}
         title="Rolador de dados"
-        whileHover={{ scale: 1.08, rotate: -8 }}
-        whileTap={{ scale: 0.9 }}
       >
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.span
-            key={aberto ? 'x' : 'd'}
-            initial={{ rotate: -90, opacity: 0 }}
-            animate={{ rotate: 0, opacity: 1 }}
-            exit={{ rotate: 90, opacity: 0 }}
-            transition={{ duration: 0.18 }}
-            style={{ display: 'inline-flex' }}
-          >
-            {aberto ? <X size={24} strokeWidth={2.5} /> : <Dices size={26} strokeWidth={2} />}
-          </motion.span>
-        </AnimatePresence>
-      </motion.button>
+        {aberto ? <X size={22} strokeWidth={2.25} /> : <Dices size={24} strokeWidth={2} />}
+      </button>
     </div>
   )
 }
