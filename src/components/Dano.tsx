@@ -3,6 +3,8 @@ import { BASES, fmtNum, nomeBase, rolagemAtaque, rolagemComponente, valorBase, v
 import type { BaseKey } from '../types'
 import { BotaoAdicionar, BotaoRemover, Num, Texto } from './Campo'
 import { RollChip } from './RollChip'
+import { NumeroAnimado } from './fx/Efeitos'
+import { Layers, ListOrdered, Swords } from 'lucide-react'
 
 export function Dano() {
   const { ficha, editando, update } = useFicha()
@@ -10,8 +12,8 @@ export function Dano() {
 
   return (
     <>
-      <section className="painel">
-        <h2 className="painel-titulo">Rolagens prontas</h2>
+      <section className="painel spot">
+        <h2 className="painel-titulo"><Swords size={17} /> Rolagens prontas</h2>
         <div className="tabela-wrap">
           <table className="tabela">
             <thead>
@@ -33,7 +35,7 @@ export function Dano() {
                   <td>
                     <RollChip ataque={a} />
                   </td>
-                  <td className="dir calc">{fmtNum(rolagemAtaque(ficha, a).fixo)}</td>
+                  <td className="dir calc"><NumeroAnimado valor={rolagemAtaque(ficha, a).fixo} /></td>
                   <td className="suave">
                     <Texto valor={a.comoMonta} onChange={(v) => update((d) => void (d.ataques[i].comoMonta = v))} />
                   </td>
@@ -80,8 +82,8 @@ export function Dano() {
       </section>
 
       <div className="duas-colunas larga-estreita">
-        <section className="painel">
-          <h2 className="painel-titulo">Componentes</h2>
+        <section className="painel spot">
+          <h2 className="painel-titulo"><Layers size={17} /> Componentes</h2>
           <p className="legenda">Cada linha é uma parte da rolagem. Valor = base × multiplicador (arredondado).</p>
           <div className="tabela-wrap">
             <table className="tabela compacta">
@@ -198,8 +200,8 @@ export function Dano() {
           {ficha.notaDano && <p className="legenda nota-rodape">{ficha.notaDano}</p>}
         </section>
 
-        <section className="painel">
-          <h2 className="painel-titulo">Atributos (referência)</h2>
+        <section className="painel spot">
+          <h2 className="painel-titulo"><ListOrdered size={17} /> Atributos (referência)</h2>
           <ul className="ref-lista">
             {BASES.map((b) => (
               <li key={b.key}>

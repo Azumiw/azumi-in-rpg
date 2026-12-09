@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { motion } from 'motion/react'
+import { KeyRound, LoaderCircle } from 'lucide-react'
 import { detectarRepo, type RepoInfo } from '../github'
 
 interface Props {
@@ -33,9 +35,26 @@ export function Login({ onEntrar, onFechar }: Props) {
   }
 
   return (
-    <div className="modal-fundo" onClick={onFechar}>
-      <form className="modal" onClick={(e) => e.stopPropagation()} onSubmit={enviar}>
-        <h2>⚡ Entrar pra editar</h2>
+    <motion.div
+      className="modal-fundo"
+      onClick={onFechar}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+    >
+      <motion.form
+        className="modal"
+        onClick={(e) => e.stopPropagation()}
+        onSubmit={enviar}
+        initial={{ opacity: 0, y: 30, scale: 0.94 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        exit={{ opacity: 0, y: 20, scale: 0.96 }}
+        transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+      >
+        <div className="modal-icone">
+          <KeyRound size={22} />
+        </div>
+        <h2>Entrar pra editar</h2>
         <p className="legenda">
           O site guarda a ficha no seu repositório do GitHub. Pra editar, cole um <strong>token</strong> com permissão
           de escrita nesse repositório. Ele fica salvo só neste navegador.
@@ -82,10 +101,11 @@ export function Login({ onEntrar, onFechar }: Props) {
             Cancelar
           </button>
           <button className="btn primario" disabled={carregando}>
+            {carregando ? <LoaderCircle size={16} className="girando" /> : null}
             {carregando ? 'Conferindo…' : 'Entrar'}
           </button>
         </div>
-      </form>
-    </div>
+      </motion.form>
+    </motion.div>
   )
 }

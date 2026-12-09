@@ -22,12 +22,31 @@ import { Dano } from './components/Dano'
 import { Pericias } from './components/Pericias'
 import { Dados } from './components/Dados'
 import { Login } from './components/Login'
+import { Tempestade } from './components/fx/Tempestade'
+import { useHolofote } from './components/fx/Efeitos'
+import { AnimatePresence, motion, MotionConfig } from 'motion/react'
+import {
+  CircleCheck,
+  Download,
+  Eye,
+  KeyRound,
+  LogOut,
+  Pencil,
+  Save,
+  ScrollText,
+  Swords,
+  Target,
+  TriangleAlert,
+  Undo2,
+  Upload,
+  Zap,
+} from 'lucide-react'
 
 const ABAS = [
-  { id: 'ficha', nome: 'Ficha', icone: '📜' },
-  { id: 'skills', nome: 'Skills', icone: '⚡' },
-  { id: 'dano', nome: 'Dano', icone: '⚔️' },
-  { id: 'pericias', nome: 'Perícias', icone: '🎯' },
+  { id: 'ficha', nome: 'Ficha', Icone: ScrollText },
+  { id: 'skills', nome: 'Skills', Icone: Zap },
+  { id: 'dano', nome: 'Dano', Icone: Swords },
+  { id: 'pericias', nome: 'Perícias', Icone: Target },
 ] as const
 type AbaId = (typeof ABAS)[number]['id']
 
@@ -56,6 +75,7 @@ export default function App() {
   const [historico, setHistorico] = useState<Rolagem[]>([])
   const [dadosAberto, setDadosAberto] = useState(false)
 
+  useHolofote()
   const sujo = ficha !== null && JSON.stringify(ficha) !== original
 
   const aplicar = (f: Ficha, novoSha = '') => {
@@ -208,22 +228,36 @@ export default function App() {
   if (!ficha || !ctx)
     return (
       <div className="tela-centro">
-        <div className="carregando">⚡</div>
+        <Tempestade />
+        <div className="carregando">
+          <Zap size={56} />
+        </div>
       </div>
     )
 
   return (
     <Ctx.Provider value={ctx}>
+      <MotionConfig reducedMotion="user">
       <div className={`app ${editando ? 'modo-edicao' : ''}`}>
-        <div className="fundo" aria-hidden />
+        <Tempestade />
         <header className="topo">
-          <div className="topo-marca">
-            <span className="raio">⚡</span> Ficha
-          </div>
+          <a className="topo-marca" href="#ficha">
+            <span className="marca-icone">
+              <Zap size={18} strokeWidth={2.5} />
+            </span>
+            <span className="marca-texto">{ficha.personagem.nome.split(' ')[0]}</span>
+          </a>
           <nav className="abas">
             {ABAS.map((a) => (
               <a key={a.id} href={`#${a.id}`} className={`aba ${aba === a.id ? 'ativa' : ''}`}>
-                <span className="aba-icone">{a.icone}</span>
+                {aba === a.id && (
+                  <motion.span
+                    layoutId="aba-pilula"
+                    className="aba-pilula"
+                    transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                  />
+                )}
+                <a.Icone size={16} className="aba-icone" />
                 <span className="aba-nome">{a.nome}</span>
               </a>
             ))}
@@ -232,62 +266,82 @@ export default function App() {
             {sessao ? (
               <>
                 <button className={`btn ${editando ? 'ativo' : ''}`} onClick={() => setEditando(!editando)}>
-                  {editando ? '👁 Ver' : '✏️ Editar'}
+                  {editando ? <Eye size={16} /> : <Pencil size={16} />} {editando ? 'Ver' : 'Editar'}
                 </button>
                 <div className="usuario" title={`${sessao.usuario.login} · ${sessao.repo.dono}/${sessao.repo.repo}`}>
                   {sessao.usuario.avatar && <img src={sessao.usuario.avatar} alt="" />}
-                  <button className="btn-link" onClick={sair}>
-                    sair
+                  <button className="btn-icone" onClick={sair} title="Sair" aria-label="Sair">
+                    <LogOut size={15} />
                   </button>
                 </div>
               </>
             ) : (
-              <button className="btn" onClick={() => setMostrarLogin(true)}>
-                🔑 Entrar
+              <button className="btn btn-entrar" onClick={() => setMostrarLogin(true)}>
+                <KeyRound size={16} /> Entrar
               </button>
             )}
           </div>
         </header>
 
+        <AnimatePresence>
         {editando && (
-          <div className="barra-edicao">
-            <span className="barra-edicao-txt">
-              {sujo ? '● Mudanças não salvas' : '✓ Tudo salvo'}
+          <motion.div
+            className="barra-edicao"
+            initial={{ opacity: 0, y: -12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -12 }}
+            transition={{ duration: 0.25 }}
+          >
+            <span className={`barra-edicao-txt ${sujo ? 'sujo' : ''}`}>
+              {sujo ? <span className="ponto-vivo amarelo" /> : <CircleCheck size={16} />}
+              {sujo ? 'Mudanças não salvas' : 'Tudo salvo'}
             </span>
             <div className="barra-edicao-acoes">
               <button className="btn-link" onClick={exportar}>
-                exportar JSON
+                <Download size={14} /> exportar
               </button>
               <button className="btn-link" onClick={importar}>
-                importar JSON
+                <Upload size={14} /> importar
               </button>
               <button className="btn" onClick={descartar} disabled={!sujo}>
-                Descartar
+                <Undo2 size={16} /> Descartar
               </button>
-              <button className="btn primario" onClick={salvar} disabled={!sujo || salvando}>
-                {salvando ? 'Salvando…' : '💾 Salvar'}
+              <button className={`btn primario ${sujo ? 'pulsando' : ''}`} onClick={salvar} disabled={!sujo || salvando}>
+                <Save size={16} /> {salvando ? 'Salvando…' : 'Salvar'}
               </button>
             </div>
-          </div>
+          </motion.div>
         )}
+        </AnimatePresence>
 
         <main className="conteudo">
           <Hero />
-          {aba === 'ficha' && (
-            <>
-              <Atributos />
-              <Inventario />
-            </>
-          )}
-          {aba === 'skills' && <Skills />}
-          {aba === 'dano' && <Dano />}
-          {aba === 'pericias' && <Pericias />}
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={aba}
+              className="pagina"
+              initial={{ opacity: 0, y: 16, filter: 'blur(4px)' }}
+              animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+              exit={{ opacity: 0, y: -10, filter: 'blur(4px)' }}
+              transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+            >
+              {aba === 'ficha' && (
+                <>
+                  <Atributos />
+                  <Inventario />
+                </>
+              )}
+              {aba === 'skills' && <Skills />}
+              {aba === 'dano' && <Dano />}
+              {aba === 'pericias' && <Pericias />}
+            </motion.div>
+          </AnimatePresence>
         </main>
 
         <footer className="rodape">
           {!editando && (
             <button className="btn-link" onClick={exportar}>
-              baixar ficha (JSON)
+              <Download size={14} /> baixar ficha (JSON)
             </button>
           )}
         </footer>
@@ -300,9 +354,26 @@ export default function App() {
           setAberto={setDadosAberto}
         />
 
-        {mostrarLogin && <Login onEntrar={fazerLogin} onFechar={() => setMostrarLogin(false)} />}
-        {aviso && <div className={`toast ${aviso.tipo}`}>{aviso.texto}</div>}
+        <AnimatePresence>
+          {mostrarLogin && <Login onEntrar={fazerLogin} onFechar={() => setMostrarLogin(false)} />}
+        </AnimatePresence>
+        <AnimatePresence>
+          {aviso && (
+            <motion.div
+              key={aviso.texto}
+              className={`toast ${aviso.tipo}`}
+              initial={{ opacity: 0, y: 30, scale: 0.9, x: '-50%' }}
+              animate={{ opacity: 1, y: 0, scale: 1, x: '-50%' }}
+              exit={{ opacity: 0, y: 20, scale: 0.95, x: '-50%' }}
+              transition={{ type: 'spring', stiffness: 400, damping: 28 }}
+            >
+              {aviso.tipo === 'ok' ? <CircleCheck size={18} /> : <TriangleAlert size={18} />}
+              {aviso.texto}
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
+      </MotionConfig>
     </Ctx.Provider>
   )
 }

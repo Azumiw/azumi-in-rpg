@@ -1,5 +1,7 @@
 import { useFicha } from '../ctx'
 import { fmtNum } from '../calc'
+import { NumeroAnimado } from './fx/Efeitos'
+import { Plus, X } from 'lucide-react'
 
 interface NumProps {
   valor: number | null
@@ -13,8 +15,10 @@ interface NumProps {
 
 export function Num({ valor, onChange, passo = 1, className = '', vazio = '—', permiteVazio, largura }: NumProps) {
   const { editando } = useFicha()
-  if (!editando)
+  if (!editando) {
+    if (valor !== null && Number.isInteger(valor)) return <NumeroAnimado valor={valor} className={className} />
     return <span className={`num ${className}`}>{valor === null ? vazio : fmtNum(valor)}</span>
+  }
   return (
     <input
       className={`campo campo-num ${className}`}
@@ -72,7 +76,7 @@ export function BotaoRemover({ onClick, titulo = 'Remover' }: { onClick: () => v
   if (!editando) return null
   return (
     <button className="btn-icone perigo" title={titulo} aria-label={titulo} onClick={onClick}>
-      ✕
+      <X size={14} strokeWidth={2.5} />
     </button>
   )
 }
@@ -82,7 +86,7 @@ export function BotaoAdicionar({ onClick, children }: { onClick: () => void; chi
   if (!editando) return null
   return (
     <button className="btn-add" onClick={onClick}>
-      + {children}
+      <Plus size={15} strokeWidth={2.5} /> {children}
     </button>
   )
 }
